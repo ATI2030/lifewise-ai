@@ -1,5 +1,6 @@
-const VERSION='lifewise-shell-v0.8';
+const VERSION='lifewise-shell-v0.9';
 const SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
+const OCR=['./tesseract.min.js','./worker.min.js','./tesseract-core-lstm.js','./tesseract-core-lstm.wasm','./eng.traineddata.gz'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(VERSION).then(cache=>cache.addAll(SHELL))));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  for(const key of await caches.keys())if(key.startsWith('lifewise-shell-')&&key!==VERSION)await caches.delete(key);
@@ -10,6 +11,8 @@ self.addEventListener('fetch',event=>{
  if(request.method!=='GET'||url.origin!==scope.origin||!url.pathname.startsWith(scope.pathname))return;
  if(request.mode==='navigate'){
   event.respondWith((async()=>{try{const response=await fetch(request);if(response.ok)return response;}catch{}return (await caches.open(VERSION)).match('./index.html');})());
+ }else if(OCR.some(file=>new URL(file,scope).href===url.href)){
+  event.respondWith((async()=>{const cache=await caches.open(VERSION);const cached=await cache.match(request);if(cached)return cached;const response=await fetch(request);if(response.ok)await cache.put(request,response.clone());return response;})());
  }else if(SHELL.some(file=>new URL(file,scope).href===url.href)){
   event.respondWith((async()=>{const cache=await caches.open(VERSION);return await cache.match(request)||fetch(request)})());
  }

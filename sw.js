@@ -1,4 +1,4 @@
-const VERSION='lifewise-shell-v0.7.2';
+const VERSION='lifewise-shell-v0.8';
 const SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(VERSION).then(cache=>cache.addAll(SHELL))));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{

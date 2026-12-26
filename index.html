@@ -505,7 +505,7 @@ const lwActualSavings=()=>savingsLog.map((r,i)=>({...r,i})).filter(r=>lwValidDat
 function renderHome22(){
  const w=currentWellness(),meals=dayMeals(),s=lwActualSavings().filter(r=>r.date===todayKey()),count=lwInventoryStock().length;
  const tiles=[['nutrition','Nutrition','Scan a food, check its label'],['compare','Compare','Find the better choice for you'],['savings','Savings','Track grocery savings'],['kitchen','Kitchen',count?count+' in-stock item'+(count===1?'':'s'):'Plan what you have'],['wellness','Wellness','Daily habits and check-ins'],['weight','Weight','My Weight Journey']];
- main.innerHTML=`<div id="lwHome" class="lw-dashboard lw-home"><section class="lw-home-hero"><span class="lw-kicker">Your everyday companion</span><h2>Live healthier.<br>Spend smarter.</h2><p class="lw-subtitle">Small choices today, better habits tomorrow.</p><div class="lw-actions"><button data-go="nutrition">Scan a product</button><button data-go="compare" class="soft">Compare products</button></div></section><section><div class="lw-row-head"><h3>Today</h3><small>${esc(lwDate(todayKey()))}</small></div><div class="lw-home-summary">${lwStat('Food entries logged',String(meals.length),meals.length?Math.round(sum(meals,'cal'))+' kcal logged':'Nothing logged yet')}${lwStat('Water',finite(w.water)?w.water+' fl oz':'—',finite(w.water)?'Logged today':'Not logged')}${lwStat('Activity',finite(w.activity)?w.activity+' min':'—',finite(w.steps)?w.steps+' steps':'Not logged')}${lwStat('Grocery savings',money(sum(s,'value')),'Actual savings recorded')}</div><div class="lw-actions"><button data-go="nutrition">Log food</button><button data-go="wellness" class="soft">Check in</button></div></section><div class="lw-row-head"><h3>Make today count</h3></div><div class="lw-dash-tiles">${tiles.map(([p,t,sub])=>`<button class="lw-tile" data-go="${p}">${lwSvg(p)}<strong>${esc(t)}</strong><small>${esc(sub)}</small></button>`).join('')}</div><section><h3>Food logged today</h3>${meals.map(m=>`<div class="item"><span>${esc(m.name)} · ${Math.round(m.cal)} kcal</span><button data-mealremove="${mealLog.indexOf(m)}">Remove</button></div>`).join('')||'<p class="lw-empty">No food logged as eaten yet.</p>'}</section><section><h3>Saved foods</h3>${foods.map((f,i)=>`<div class="item"><span>${esc(f.name)} · ${f.cal.toFixed(0)} kcal</span><button data-foodremove="${i}">Remove</button></div>`).join('')||'<p class="lw-empty">No saved foods yet.</p>'}</section><p class="muted">Private prototype v2.3.6 · Compact Label Reader • Optional Open Food Facts lookup • No medical advice</p></div>`;
+ main.innerHTML=`<div id="lwHome" class="lw-dashboard lw-home"><section class="lw-home-hero"><span class="lw-kicker">Your everyday companion</span><h2>Live healthier.<br>Spend smarter.</h2><p class="lw-subtitle">Small choices today, better habits tomorrow.</p><div class="lw-actions"><button data-go="nutrition">Scan a product</button><button data-go="compare" class="soft">Compare products</button></div></section><section><div class="lw-row-head"><h3>Today</h3><small>${esc(lwDate(todayKey()))}</small></div><div class="lw-home-summary">${lwStat('Food entries logged',String(meals.length),meals.length?Math.round(sum(meals,'cal'))+' kcal logged':'Nothing logged yet')}${lwStat('Water',finite(w.water)?w.water+' fl oz':'—',finite(w.water)?'Logged today':'Not logged')}${lwStat('Activity',finite(w.activity)?w.activity+' min':'—',finite(w.steps)?w.steps+' steps':'Not logged')}${lwStat('Grocery savings',money(sum(s,'value')),'Actual savings recorded')}</div><div class="lw-actions"><button data-go="nutrition">Log food</button><button data-go="wellness" class="soft">Check in</button></div></section><div class="lw-row-head"><h3>Make today count</h3></div><div class="lw-dash-tiles">${tiles.map(([p,t,sub])=>`<button class="lw-tile" data-go="${p}">${lwSvg(p)}<strong>${esc(t)}</strong><small>${esc(sub)}</small></button>`).join('')}</div><section><h3>Food logged today</h3>${meals.map(m=>`<div class="item"><span>${esc(m.name)} · ${Math.round(m.cal)} kcal</span><button data-mealremove="${mealLog.indexOf(m)}">Remove</button></div>`).join('')||'<p class="lw-empty">No food logged as eaten yet.</p>'}</section><section><h3>Saved foods</h3>${foods.map((f,i)=>`<div class="item"><span>${esc(f.name)} · ${f.cal.toFixed(0)} kcal</span><button data-foodremove="${i}">Remove</button></div>`).join('')||'<p class="lw-empty">No saved foods yet.</p>'}</section><p class="muted">Private prototype v2.3.7 · Safer Label Reader • Optional Open Food Facts lookup • No medical advice</p></div>`;
 }
 let kitchenFilter='All',kitchenDraft=null,kitchenEditIndex=null;
 const kitchenLocations=[['Freezer','Freezer'],['Refrigerator','Fridge'],['Pantry','Pantry']];
@@ -903,21 +903,41 @@ function parseCompactLabel(data){
  const n=nh[0].bbox,f=fh[0].bbox,hh=Math.max(n.y1-n.y0,f.y1-f.y0),headingAligned=Math.abs(n.x0-f.x0)<Math.max(25,hh)&&f.y0>=n.y0&&f.y0-n.y1<Math.max(30,hh);
  if(!headingAligned)return fail('Compact heading is not clearly aligned. Crop the whole label and retry.');
  const all=norm(data.text),rowText=lines.map(l=>norm(l.text));
- if(/\bas\s+(?:prepared|packaged)\b|\bwith\s+milk\b|\bper\s+(?:100\s*(?:g|ml)|package)\b/i.test(all))return fail('Multiple measurement bases may be present. Enter the label manually.');
+ if(/\bas\s+(?:prepared|packaged)\b|\bwith\s+milk\b|\bper\s+(?:100\s*(?:g|ml)|package)\b/i.test(all)||(/\bundrained\b/i.test(all)&&/\bdrained\b/i.test(all)))return fail('Multiple measurement bases may be present. Enter the label manually.');
  // A left header/serving column must be separate from the nutrient groups.
  const total=lines.filter(l=>/\btotal\s*fat\b/i.test(l.text));if(total.length!==1)return fail('Compact nutrient columns are not clear.');
  const starts=total[0].words.filter(w=>/^total$/i.test(norm(w.text)));if(starts.length!==1)return fail('Cannot locate the total-fat column.');
  const leftLimit=starts[0].bbox.x0-2;
  if(leftLimit<=Math.max(n.x1,f.x1))return fail('Heading and nutrient groups overlap.');
- const left=lines.map(l=>({y:l.bbox.y0,words:l.words.filter(w=>w.bbox.x1<=leftLimit&&good(w))})).filter(l=>l.words.length).sort((a,b)=>a.y-b.y).map(l=>norm(l.words.map(w=>w.text).join(' '))).filter(Boolean);
+ const leftRows=lines.map(l=>({y:l.bbox.y0,words:l.words.filter(w=>w.bbox.x1<=leftLimit&&norm(w.text))})).filter(l=>l.words.length).sort((a,b)=>a.y-b.y).map(l=>({...l,v:norm(l.words.map(w=>w.text).join(' '))}));
+ const left=leftRows.map(l=>l.v);
  const leftText=left.join(' '),serving=leftText.match(/\bserving\s+size\b([\s\S]*?)(?=\bcalories\b|$)/i);if(!serving)return fail('Serving size in the compact label could not be found.');
  const sizes=[...serving[1].matchAll(/(?:^|[ (])(\d+(?:\.\d+)?)\s*(g|ml)\b/gi)];if(sizes.length!==1||!(Number(sizes[0][1])>0))return fail('Serving size or unit is unclear.');
  if((all.match(/\bper\s+container\b/gi)||[]).length>1||(/\bper\s+container\b/i.test(all)&&!/\b\d+(?:\.\d+)?\s+servings?\s+per\s+container\b/i.test(leftText)))return fail('Possible per-container amount column. Enter manually.');
  const fields={base:Number(sizes[0][1])},unit=sizes[0][2].toLowerCase();
  const calLines=left.map((v,i)=>({v,i})).filter(x=>/^calories\b/i.test(x.v));
  if(calLines.length!==1)return fail('Calories heading is unclear.');
- const cl=calLines[0],after=left.slice(cl.i+1,cl.i+3).join(' '),cm=(cl.v+' '+after).match(/^calories\s*(?:per\s+serving\s*)?(\d+(?:\.\d+)?)\s*(?:kcal)?(?:\s|$)/i);
- if(cm)fields.cal=Number(cm[1]);
+ // A number must be on the calorie row, or in an immediately neighboring, visually
+ // bounded calorie-only cell. Never pick a number out of a serving sentence or dual row.
+ const cl=leftRows[calLines[0].i],calWord=cl.words.find(w=>/^calories:?$/i.test(norm(w.text)));
+ if(!calWord||!good(calWord))return fail('Calories heading is unclear.');
+ const calorieNums=[]; const numberOnly=/^(\d+(?:\.\d+)?)\s*(?:kcal)?$/i;
+ const sameRow=cl.v.match(/^calories\s*:?\s*(?:per\s+serving\s*)?(\d+(?:\.\d+)?)\s*(?:kcal)?(?:\s+per\s+serving)?$/i);
+ const withoutHeading=cl.v.replace(/^calories\s*:?\s*/i,'').replace(/\bper\s+serving\b/gi,'').trim();
+ if(sameRow&&cl.words.every(good))calorieNums.push(Number(sameRow[1]));
+ else if(withoutHeading&&/\d/.test(withoutHeading))return fail('Ambiguous calorie amounts. Check the serving basis.');
+ const box=calWord.bbox,h=Math.max(1,box.y1-box.y0);
+ const next=leftRows.filter(r=>r!==cl&&r.y>=box.y0-h*.5&&r.y<=box.y1+h*1.5);
+ for(const r of next){
+  const cell=r.v.split(/\b(?:vitamin\s*d|calcium|iron|potassium)\b/i)[0].trim();
+  const m=cell.match(numberOnly);if(!m||!r.words.filter(w=>/^\d|^kcal$/i.test(norm(w.text))).slice(0,1).every(good))continue;
+  const a=r.words[0].bbox,overlap=Math.max(0,Math.min(box.y1,a.y1)-Math.max(box.y0,a.y0));
+  const beside=overlap>=Math.min(h,a.y1-a.y0)*.25&&a.x0>=box.x1-2;
+  const below=a.y0>=box.y1-2&&a.y0-box.y1<=h*1.5&&a.x0>=box.x0-h&&a.x0<box.x1+h*2;
+  if(beside||below)calorieNums.push(Number(m[1]));
+ }
+ if(calorieNums.length>1)return fail('Ambiguous calorie amounts. Check the serving basis.');
+ if(calorieNums.length===1)fields.cal=calorieNums[0];
  // Match row names by bounds within each OCR line. Allow compact abbreviations, but only amounts with explicit units.
  const specs=[['fat','Total fat','total\\s*fat','g'],['sat','Saturated fat','(?:sat\\.?|saturated)\\s*fat','g'],['trans','Trans fat','trans\\s*fat','g'],['chol','Cholesterol','cholesterol','mg'],['sodium','Sodium','sodium','mg'],['carbs','Total carbohydrate','total\\s*carb(?:ohydrates?)?\\.?','g'],['fiber','Dietary fiber','dietary\\s*fib(?:er|re)','g'],['sugar','Total sugars','total\\s*sugars?','g'],['protein','Protein','protein','g'],['vitd','Vitamin D','vitamin\\s*d','(?:mcg|[µμ]g)'],['calcium','Calcium','calcium','mg'],['iron','Iron','iron','mg'],['potassium','Potassium','potassium','mg']];
  const aliases=specs.map(x=>x[2]).concat(['(?:incl\\.?|includes)\\s*[^%*«+]{0,24}?added\\s*sugars?','added\\s*sugars?']);
@@ -944,6 +964,44 @@ function parseCompactLabel(data){
  return {ok:true,fields,unit,unread:Object.keys(names).filter(k=>!Object.hasOwn(fields,k)).map(k=>names[k]),reason:'',compact:true};
 }
 
+// Linear FDA-style labels use comma-separated fields and "Serv. size" on the heading.
+// Do not apply this parser to standard column labels or infer missing units/amounts.
+function parseInlineLabel(data){
+ const fail=reason=>({ok:false,reason,fields:{},unit:'',unread:[]});
+ const raw=String(data?.text||'').replace(/\r/g,'');
+ const start=raw.match(/\bnutrition\s+facts\s+servings?\s*:\s*\d+(?:\.\d+)?\s*,\s*serv(?:ing)?\.?\s*size\s*:\s*[^\n]*?\((\d+(?:\.\d+)?)\s*(g|ml)\)\s*,?/i);
+ if(!start||Number(start[1])<=0)return fail('Inline serving heading was not read clearly.');
+ const body=raw.slice(start.index+start[0].length).split(/\bingredients?\b|\bcontains\s*:/i)[0];
+ if(/\bper\s+(?:container|package|100\s*(?:g|ml))\b|\bundrained\b|\b(?:as prepared|as packaged)\b/i.test(body))return fail('Multiple measurement bases may be present. Enter the label manually.');
+ if(!/\bamount\s+per\s+serving\s*:/i.test(body))return fail('Inline serving basis was not read clearly.');
+ const joined=body.replace(/\s+/g,' ').trim();
+ const specs=[['cal','Calories','calories','(?:kcal)?'],['fat','Total fat','total\\s+fat','g'],['sat','Saturated fat','(?:sat\\.?|saturated)\\s+fat','g'],['trans','Trans fat','trans\\s+fat','g'],['chol','Cholesterol','cholest(?:erol)?\\.?','mg'],['sodium','Sodium','sodium','mg'],['carbs','Total carbohydrate','total\\s+carb(?:ohydrates?)?\\.?','g'],['fiber','Dietary fiber','(?:dietary\\s+)?fiber','g'],['sugar','Total sugars','total\\s+sugars?','g'],['added','Added sugars','added\\s+sugars?','g'],['protein','Protein','protein','g'],['vitd','Vitamin D','vit(?:amin)?\\.?\\s*d','(?:mcg|[µμ]g)'],['calcium','Calcium','calcium','mg'],['iron','Iron','iron','mg'],['potassium','Potassium','potas(?:sium)?\\.?','mg']];
+ const fields={base:Number(start[1])},unit=start[2].toLowerCase();
+ const bounds=new RegExp('\\b(?:'+specs.map(x=>x[2]).join('|')+')','gi'),hits=[...joined.matchAll(bounds)],seen=new Set();
+ const pages=data?.blocks||[];const lineData=pages.flatMap(b=>(b.paragraphs||[]).flatMap(p=>p.lines||[]));
+ const confidenceFor=(token,amount)=>{if(!lineData.length)return true;const i=lineData.findIndex(l=>String(l.text||'').toLowerCase().includes(token.toLowerCase()));if(i<0)return false;const rows=lineData.slice(i,i+2);const row=rows[0];if(typeof row.confidence==='number'&&row.confidence<65)return false;const pattern=new RegExp('(?:^|[^0-9.])'+String(amount).replace(/\./g,'\\.')+'(?=$|[^0-9.])');const numeric=rows.flatMap(l=>(l.words||[]).filter(w=>pattern.test(String(w.text||''))));return numeric.length>0&&numeric.every(w=>typeof w.confidence!=='number'||w.confidence>=65);};
+ if(lineData.length&&!confidenceFor('Serv. size',start[1]))return fail('Inline serving size confidence is too low.');
+ for(let i=0;i<hits.length;i++){
+  const a=hits[i],spec=specs.find(x=>new RegExp('^'+x[2]+'$','i').test(a[0]));if(!spec)continue;
+  const [k,name,alias,u]=spec;
+  if(seen.has(k))return fail('Repeated inline nutrient names may indicate multiple columns. Enter manually.');seen.add(k);
+  let cell=joined.slice(a.index+a[0].length,hits[i+1]?.index??joined.length).trim();
+  if(k==='sugar')cell=cell.split(/\(\s*(?:incl\.?|includes)\b/i)[0].trim();
+  if(k==='added'){
+   const prev=joined.slice(hits[i-1]?.index??0,a.index).match(/\b(?:incl\.?|includes)\s*(\d+(?:\.\d+)?)\s*g\s*$/i);
+   if(prev&&/^\s*,?\s*(?:\d+\s*%\s*DV)?\s*\)?,?\s*$/i.test(cell)&&confidenceFor(a[0],prev[1]))fields[k]=Number(prev[1]);
+   continue;
+  }
+  const m=cell.match(new RegExp('^:?\\s*(\\d+(?:\\.\\d+)?)\\s*'+u+'(?=\\s|[,()]|$)\\s*(?:\\(\\s*\\d+\\s*%\\s*DV\\s*\\))?\\s*,?\\s*$','i'));
+  if(k==='cal'&&/\d+\s+\d+/.test(cell))return fail('Ambiguous calorie amounts. Check the serving basis.');
+  if([...cell.matchAll(/\d+(?:\.\d+)?\s*(?:mcg|mg|[µμ]g|g|kcal)\b/gi)].length>1)return fail('Ambiguous or multiple-column inline amounts.');
+  if(m&&confidenceFor(a[0],m[1]))fields[k]=Number(m[1]);
+ }
+ if(!['cal','fat','sodium','carbs','protein'].some(k=>Object.hasOwn(fields,k)))return fail('No main nutrient amounts could be read.');
+ if((fields.sat??0)>(fields.fat??Infinity)||(fields.trans??0)>(fields.fat??Infinity)||(fields.fiber??0)>(fields.carbs??Infinity)||(fields.added??0)>(fields.sugar??Infinity))return fail('Inline nutrient totals are inconsistent. Enter manually.');
+ return {ok:true,fields,unit,unread:specs.filter(([k])=>!Object.hasOwn(fields,k)).map(x=>x[1]),reason:'',inline:true};
+}
+
 const ocrFile=$('ocrFile'),ocrGalleryFile=$('ocrGalleryFile'),ocrStatus=$('ocrStatus'),ocrReview=$('ocrReview'),ocrApply=$('ocrApply'),ocrConfirm=$('ocrConfirmed'),ocrSave=$('ocrConfirmSave');
 const ocrUnits={cal:'kcal',sodium:'mg',chol:'mg',calcium:'mg',iron:'mg',potassium:'mg',vitd:'mcg'};
 const ocrNames={base:'Serving size',cal:'Calories',fat:'Total fat',sat:'Saturated fat',trans:'Trans fat',chol:'Cholesterol',sodium:'Sodium',carbs:'Total carbohydrate',fiber:'Dietary fiber',sugar:'Total sugars',added:'Added sugars',protein:'Protein',vitd:'Vitamin D',calcium:'Calcium',iron:'Iron',potassium:'Potassium'};
@@ -951,14 +1009,63 @@ const ocrRequired=['cal','fat','sodium','carbs','protein'];
 function ocrReadData(data){
  // Reject low-confidence lines containing amounts instead of guessing digits. Engine scores are heuristics, not a probability of accuracy.
  const raw=String(data?.text||''),norm=s=>String(s||'').replace(/\s+/g,' ').trim();
+ if(/\bcalories\s*:?\s*\d+(?:\.\d+)?\s+\d+(?:\.\d+)?\b/i.test(raw)||(/\bundrained\b/i.test(raw)&&/\bdrained\b/i.test(raw)))return {ok:false,reason:'Ambiguous calorie amounts or multiple serving bases. Enter the appropriate column manually.',fields:{},unit:'',unread:[]};
  const low=new Set();
  for(const b of data?.blocks||[])for(const p of b.paragraphs||[])for(const line of p.lines||[]){
    if((typeof line.confidence==='number'&&line.confidence<65)||(line.words||[]).some(w=>/\d/.test(w.text||'')&&typeof w.confidence==='number'&&w.confidence<65))low.add(norm(line.text));
  }
- let parsed=parseLabelText(raw);if(!parsed.ok){const compact=parseCompactLabel(data);if(compact.ok)parsed=compact;}
+ let parsed=parseLabelText(raw);
+ if(!parsed.ok&&/\bnutrition\s+facts\s+servings?\s*:/i.test(raw)){ const inline=parseInlineLabel(data);if(inline.ok||/ambiguous|multiple/i.test(inline.reason||''))parsed=inline; }
+ const missingRequired=p=>!p.ok||ocrRequired.some(k=>!Object.hasOwn(p.fields,k));
+ if(missingRequired(parsed)&&!/ambiguous|multiple (?:column|measurement|serving)|repeated|per-container amount/i.test(parsed.reason||'')){
+  const compact=parseCompactLabel(data);
+  if(compact.ok&&(!parsed.ok||(compact.unit===parsed.unit&&compact.fields.base===parsed.fields.base&&Object.keys(parsed.fields).every(k=>!Object.hasOwn(compact.fields,k)||compact.fields[k]===parsed.fields[k])&&ocrRequired.filter(k=>Object.hasOwn(compact.fields,k)).length>ocrRequired.filter(k=>Object.hasOwn(parsed.fields,k)).length)))parsed=compact;
+ }
  // Whole original text must still pass structural/ambiguity checks; filtering never makes a two-column label acceptable.
- if(parsed.ok&&!parsed.compact&&low.size){const cleaned=raw.split('\n').filter(l=>!low.has(norm(l))).join('\n');parsed=parseLabelText(cleaned);}
+ if(parsed.ok&&!parsed.compact&&!parsed.inline&&low.size){const cleaned=raw.split('\n').filter(l=>!low.has(norm(l))).join('\n');parsed=parseLabelText(cleaned);}
  return {...parsed,lowCount:low.size,lowOverall:typeof data?.confidence==='number'&&data.confidence<65};
+}
+// A second image pass may recover a missing *explicit* amount; only combine when
+// the same printed serving basis and at least two required amounts independently agree.
+// Any conflicting amount remains unknown. A multi-basis or ambiguous-calorie read blocks the whole suggestion.
+function ocrCombinePasses(readings){
+ const results=readings.map(data=>({data,parsed:ocrReadData(data)}));
+ const hard=results.find(x=>!x.parsed.ok&&/ambiguous|multiple (?:column|measurement|serving)|repeated|per-container amount column/i.test(x.parsed.reason||''));
+ if(hard)return hard;
+ const valid=results.filter(x=>x.parsed.ok&&!x.parsed.lowOverall).sort((a,b)=>ocrRequired.filter(k=>Object.hasOwn(b.parsed.fields,k)).length-ocrRequired.filter(k=>Object.hasOwn(a.parsed.fields,k)).length);
+ if(!valid.length)return results.find(x=>x.parsed.ok)||results[0];
+ const best=valid[0],fields={...best.parsed.fields},conflicts=new Set();let recovered=0;
+ for(const {parsed:p} of valid.slice(1)){
+  if(p.unit!==best.parsed.unit||p.fields.base!==best.parsed.fields.base)return {data:best.data,parsed:{ok:false,reason:'Photo passes disagree about serving size or units. Enter the label manually.',fields:{},unit:'',unread:[]}};
+  const shared=ocrRequired.filter(k=>Object.hasOwn(best.parsed.fields,k)&&Object.hasOwn(p.fields,k));
+  const same=shared.filter(k=>best.parsed.fields[k]===p.fields[k]);
+  for(const k of Object.keys(p.fields))if(k!=='base'&&Object.hasOwn(fields,k)&&fields[k]!==p.fields[k])conflicts.add(k);
+  if(same.length<2||shared.length!==same.length)continue;
+  for(const k of Object.keys(p.fields))if(k!=='base'&&!Object.hasOwn(fields,k)){fields[k]=p.fields[k];recovered++;}
+ }
+ for(const k of conflicts)delete fields[k];
+ if((fields.sat??0)>(fields.fat??Infinity)||(fields.trans??0)>(fields.fat??Infinity)||(fields.fiber??0)>(fields.carbs??Infinity)||(fields.added??0)>(fields.sugar??Infinity))return {data:best.data,parsed:{ok:false,reason:'Photo passes have inconsistent nutrient totals. Enter manually.',fields:{},unit:'',unread:[]}};
+ return {data:best.data,parsed:{...best.parsed,fields,unread:Object.keys(ocrNames).filter(k=>!Object.hasOwn(fields,k)).map(k=>ocrNames[k]),recovered,conflictCount:conflicts.size}};
+}
+// Deterministic luminance + Lanczos enhancement. Preserve the original crop until this pass,
+// rather than resampling the already interpolated image a second time.
+function ocrEnhancePixels(rgba,w,h,threshold){
+ const scale=Math.min(2,1800/Math.max(w,h)),ow=Math.max(1,Math.round(w*scale)),oh=Math.max(1,Math.round(h*scale));
+ const gray=new Uint8Array(w*h),hist=new Uint32Array(256);
+ for(let i=0,j=0;i<rgba.length;i+=4,j++){let v=(19595*rgba[i]+38470*rgba[i+1]+7471*rgba[i+2]+32768)>>16;gray[j]=v;hist[v]++;}
+ const sinc=x=>Math.abs(x)<1e-10?1:Math.sin(Math.PI*x)/(Math.PI*x), clamp=v=>Math.max(0,Math.min(255,Math.round(v)));
+ function table(src,dst){const ratio=src/dst,support=Math.max(1,ratio),radius=3*support;return Array.from({length:dst},(_,i)=>{const center=(i+.5)*ratio,first=Math.max(0,Math.floor(center-radius+.5)),last=Math.min(src,Math.floor(center+radius+.5));let weights=[],total=0;for(let k=first;k<last;k++){let x=(k+.5-center)/support,v=Math.abs(x)<3?sinc(x)*sinc(x/3):0;weights.push(v);total+=v;}return {first,weights:weights.map(v=>v/total)};});}
+ const xs=table(w,ow),ys=table(h,oh),tmp=new Uint8Array(ow*h),dst=new Uint8Array(ow*oh);
+ for(let y=0;y<h;y++)for(let x=0;x<ow;x++){const {first,weights}=xs[x];let v=0;for(let k=0;k<weights.length;k++)v+=gray[y*w+first+k]*weights[k];tmp[y*ow+x]=clamp(v);}
+ let lo=255,hi=0;for(let y=0;y<oh;y++){const {first,weights}=ys[y];for(let x=0;x<ow;x++){let v=0;for(let k=0;k<weights.length;k++)v+=tmp[(first+k)*ow+x]*weights[k];v=clamp(v);dst[y*ow+x]=v;lo=Math.min(lo,v);hi=Math.max(hi,v);}}
+ if(hi-lo<20)return null;
+ const dark=hist.slice(0,100).reduce((a,b)=>a+b,0);const invert=dark>gray.length/2,out=new Uint8ClampedArray(ow*oh*4);
+ for(let i=0,j=0;i<dst.length;i++,j+=4){let v=Math.floor((dst[i]-lo)*255/(hi-lo));if(invert)v=255-v;v=v>threshold?255:0;out[j]=out[j+1]=out[j+2]=v;out[j+3]=255;}
+ return {data:out,width:ow,height:oh};
+}
+async function ocrContrastVariant(file,threshold){
+ if(typeof createImageBitmap!=='function')return null;let bitmap;
+ try{bitmap=await createImageBitmap(file);const ratio=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bitmap.width*ratio));c.height=Math.max(1,Math.round(bitmap.height*ratio));const ctx=c.getContext('2d',{willReadFrequently:true});if(!ctx)return null;ctx.drawImage(bitmap,0,0,c.width,c.height);const im=ctx.getImageData(0,0,c.width,c.height),a=ocrEnhancePixels(im.data,c.width,c.height,threshold);if(!a)return null;c.width=a.width+30;c.height=a.height+30;ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.putImageData(new ImageData(a.data,a.width,a.height),15,15);return await new Promise(resolve=>c.toBlob(resolve,'image/png'));}catch{return null;}finally{bitmap?.close?.();}
 }
 function ocrPreviewMarkup(parsed){
  const previous=verifiedProducts[activeBarcode],same=$('basis').value===parsed.unit&&Number($('base').value)===parsed.fields.base;
@@ -1006,7 +1113,7 @@ function cropPoint(e){const rect=cropCanvas.getBoundingClientRect();return {x:Ma
 function cropMove(e){if(!ocrDrag)return;const p=cropPoint(e);ocrSelection={x:Math.min(p.x,ocrDrag.x),y:Math.min(p.y,ocrDrag.y),w:Math.abs(p.x-ocrDrag.x),h:Math.abs(p.y-ocrDrag.y)};paintOcrCrop();$('ocrCropRead').disabled=ocrSelection.w<15||ocrSelection.h<15;}
 if(cropCanvas){cropCanvas.onpointerdown=e=>{if(!ocrBitmap)return;ocrDrag=cropPoint(e);ocrSelection=null;cropCanvas.setPointerCapture?.(e.pointerId);};cropCanvas.onpointermove=cropMove;cropCanvas.onpointerup=e=>{cropMove(e);ocrDrag=null;cropCanvas.releasePointerCapture?.(e.pointerId)};cropCanvas.onpointercancel=()=>{ocrDrag=null};}
 $('ocrCropReset').onclick=()=>{ocrSelection=null;paintOcrCrop();$('ocrCropRead').disabled=true;};
-$('ocrCropRead').onclick=async()=>{if(!ocrBitmap||!ocrSelection)return;const job=ocrReading,signature=ocrSignature(),c=document.createElement('canvas'),r=ocrSelection,b=ocrBitmap,rx=b.width/cropCanvas.width,ry=b.height/cropCanvas.height,w=r.w*rx,h=r.h*ry;const scale=Math.min(1800/Math.max(w,h),Math.max(1,1100/w));c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));const ctx=c.getContext('2d');if(!ctx)return;ctx.imageSmoothingQuality='high';ctx.filter='grayscale(1) contrast(1.35)';ctx.drawImage(b,r.x*rx,r.y*ry,w,h,0,0,c.width,c.height);const image=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(job!==ocrReading||signature!==ocrSignature()||!image)return;await ocrReadImage(image,true);};
+$('ocrCropRead').onclick=async()=>{if(!ocrBitmap||!ocrSelection)return;const job=ocrReading,signature=ocrSignature(),c=document.createElement('canvas'),r=ocrSelection,b=ocrBitmap,rx=b.width/cropCanvas.width,ry=b.height/cropCanvas.height,w=r.w*rx,h=r.h*ry;const scale=Math.min(1,1800/Math.max(w,h));c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));const ctx=c.getContext('2d');if(!ctx)return;ctx.imageSmoothingQuality='high';ctx.drawImage(b,r.x*rx,r.y*ry,w,h,0,0,c.width,c.height);const image=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(job!==ocrReading||signature!==ocrSignature()||!image)return;await ocrReadImage(image,true);};
 async function ocrReadFile(input){
  const file=input.files?.[0];if(!file)return;clearOcrCrop();await ocrReadImage(file,false);}
 async function ocrReadImage(file,cropped){
@@ -1023,21 +1130,25 @@ async function ocrReadImage(file,cropped){
      const root=new URL('./',location.href).href;
      worker=await T.createWorker('eng',1,{workerPath:root+'worker.min.js',corePath:root+'tesseract-core-lstm.js',langPath:root,workerBlobURL:false,gzip:true,cacheMethod:'none',logger:m=>{if(!expired&&live()&&m.status==='recognizing text')ocrStatus.textContent='Reading label… '+Math.round((m.progress||0)*100)+'%';}});
      if(expired||!live()){await worker.terminate();worker=null;throw Error('Stale reading')}
-     await worker.setParameters({tessedit_pageseg_mode:cropped?'11':'6'});
-     const data=await worker.recognize(file,{}, {blocks:true,text:true});
-     const first=ocrReadData(data.data);
-     if(!first.ok&&!cropped&&data.data?.blocks?.length&&live()&&!expired){await worker.setParameters({tessedit_pageseg_mode:'11'});const second=await worker.recognize(file,{}, {blocks:true,text:true});if(ocrReadData(second.data).ok)return second.data;}
-     return data.data;
+     const readings=[];const read=async(image,mode)=>{if(expired||!live())throw Error('Stale reading');await worker.setParameters({tessedit_pageseg_mode:mode});readings.push((await worker.recognize(image,{}, {blocks:true,text:true})).data);return ocrCombinePasses(readings);};
+     const complete=p=>p.ok&&!p.lowOverall&&ocrRequired.every(k=>Object.hasOwn(p.fields,k));
+     let chosen=await read(file,cropped?'11':'6');
+     if(!complete(chosen.parsed)){
+      chosen=await read(file,cropped?'6':'11');
+      if(cropped&&!complete(chosen.parsed))for(const t of [155,160]){
+       if(expired||!live())break;const image=await ocrContrastVariant(file,t);if(image)chosen=await read(image,'11');
+      }
+     }
+     return chosen;
    })();
-   const data=await Promise.race([operation,new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;reject(Error('Reading timed out'));},90000)})]);
+   const {data,parsed}=await Promise.race([operation,new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;reject(Error('Reading timed out'));},90000)})]);
    if(!live())return;
-   const parsed=ocrReadData(data);
    $('ocrRaw').textContent=String(data.text||'');
    ocrReview.hidden=false;
-   if(!parsed.ok){$('ocrSummary').textContent=parsed.reason; $('ocrPreview').textContent='No fields changed.';ocrStatus.textContent='Photo reading needs another try. Crop the full label or take a closer photo.';if(!cropped)await prepareOcrCrop(file,live);else $('ocrCropPanel').scrollIntoView?.({behavior:'smooth',block:'start'});return;}
+   if(!parsed.ok){$('ocrSummary').textContent=parsed.reason; $('ocrPreview').textContent='No fields changed.';const ambiguous=/ambiguous|multiple (?:column|measurement|serving)|repeated|per-container/i.test(parsed.reason||'');ocrStatus.textContent=ambiguous?'Choose the correct printed serving basis and enter its amounts manually. Nothing was changed.':cropped?'This crop could not be read reliably. Enter the printed values manually, or retry with a clearer complete panel. Nothing was changed.':'Photo reading needs another try. Crop the full label or enter the printed values manually.';if(!cropped&&!ambiguous)await prepareOcrCrop(file,live);else if(cropped&&!ambiguous)$('ocrCropPanel').scrollIntoView?.({behavior:'smooth',block:'start'});return;}
    const review=ocrPreviewMarkup(parsed),missingRequired=ocrRequired.filter(k=>!Object.hasOwn(parsed.fields,k));
    $('ocrPreview').innerHTML=review.html;
-   $('ocrSummary').textContent=review.changed+' different amount(s), '+review.unread+' unread. '+(parsed.lowCount?'Unclear OCR lines were excluded. ':'')+(parsed.lowOverall?'Photo quality looks uncertain; edit the proposed values or retry. ':'')+(missingRequired.length?'Required amounts missing: '+missingRequired.map(k=>ocrNames[k]).join(', ')+'. Edit them before confirmation. ':'Check all proposed numbers on the actual package. ')+(review.hasPrior?'Your saved record is unchanged until you confirm and remember the replacement.':'');
+   $('ocrSummary').textContent=review.changed+' different amount(s), '+review.unread+' unread. '+(parsed.lowCount?'Unclear OCR lines were excluded. ':'')+(parsed.conflictCount?'Conflicting reads were left unknown. ':'')+(parsed.lowOverall?'Photo quality looks uncertain; edit the proposed values or retry. ':'')+(missingRequired.length?'Required amounts missing: '+missingRequired.map(k=>ocrNames[k]).join(', ')+'. Edit them before confirmation. ':'Check all proposed numbers on the actual package. ')+(review.hasPrior?'Your saved record is unchanged until you confirm and remember the replacement.':'');
    ocrStatus.textContent=(parsed.compact?'Compact label read. ':'Photo read. ')+'Review the highlighted differences below. Nothing has changed.';
    ocrCandidate={parsed,signature};ocrApply.disabled=false;if(!cropped&&missingRequired.length)await prepareOcrCrop(file,live);if(!live())return;
    $('ocrConfirmPanel').hidden=!!(missingRequired.length||parsed.lowOverall);

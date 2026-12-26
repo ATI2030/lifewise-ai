@@ -233,7 +233,63 @@ body:has(#weightJourney) main{max-width:760px;padding:9px 9px calc(84px + env(sa
 .lw-wellness .lw-weight-link{background:#e5f0e6;border-color:#d5e5d8}
 @media(max-width:390px){.lw-dashboard section,.lw-dashboard .lw-card{padding:12px}.lw-dashboard .lw-location-grid{gap:6px}.lw-dashboard .lw-location{padding:10px 6px}.lw-location-head{font-size:12px;gap:3px}.lw-location-head .lw-icon{width:17px;height:17px}.lw-location strong{font-size:19px}.lw-inv-card{padding:9px;gap:6px}.lw-inv-card small{font-size:11px}.lw-dashboard .lw-qty-btn{min-width:35px;padding:4px 5px}.lw-savings .lw-row-head{flex-wrap:wrap}}
 @media(min-width:601px){.lw-dashboard section,.lw-dashboard .lw-card{padding:18px}.lw-dash-tiles{grid-template-columns:repeat(3,1fr)}.lw-home-summary{grid-template-columns:repeat(4,1fr)}.lw-location{min-height:125px}.lw-savings-chart{max-height:260px}.lw-inv-card,.lw-history-card{padding:14px}}
-</style></head><body><header><h1><span class="brand-spark" aria-hidden="true">✳</span> LifeWise AI</h1><small>Live healthier. Spend smarter. Age better.</small><button id="install">Install LifeWise AI</button><p id="installhelp" role="status" hidden></p></header><main id="main"></main><nav id="nav"></nav><script> const $=id=>document.getElementById(id), main=$('main');let page='home';const tabs=[['home','⌂ Home'],['nutrition','🍎 Nutrition'],['compare','⇄ Compare'],['savings','🛒 Savings'],['kitchen','▤ Kitchen'],['wellness','♡ Wellness'],['weight','↗ Weight']];let storageOK=true;function read(k,d){try{return JSON.parse(localStorage.getItem('lw-'+k))??d}catch{return d}}function save(k,v){try{localStorage.setItem('lw-'+k,JSON.stringify(v));return true}catch{storageOK=false;alert('Device storage unavailable; changes are temporary.');return false}}let verifiedProducts=read('verified-products',{});if(!verifiedProducts||typeof verifiedProducts!=='object'||Array.isArray(verifiedProducts))verifiedProducts={};let foods=read('foods',[]),inventory=read('inventory',[]),day=new Date().toLocaleDateString('en-CA'),habits=read('habits-'+day,[false,false,false,false]);const todayKey=()=>new Date().toLocaleDateString('en-CA');
+/* Quick Food Check v2.3 — original compact header action and label-focused result. */
+.lw-brand-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.lw-brand-row h1{flex:1;min-width:0}
+#quickScan{display:flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:5px 9px;white-space:nowrap;flex:none;background:#e3f3e5;border:1px solid #c6dfcc;color:#153d2c;font-size:13px;font-weight:800;line-height:1;border-radius:9px;box-shadow:0 1px 2px #102d2240}
+#quickScan svg{width:20px;height:20px;flex:none}
+#quickScan:focus-visible{outline:3px solid #8fe3b0;outline-offset:2px}
+@media(max-width:340px){.lw-brand-row{gap:4px}#quickScan{font-size:12px;padding:5px 7px}#quickScan svg{width:18px;height:18px}}
+#quickPanel[hidden]{display:none}
+.lw-dashboard .quick-check{--qc-ink:#173e31;--qc-sub:#526e62;--qc-green:#1b7543;--qc-amber:#875b16;--qc-red:#9d352c;--qc-gray:#617367;border:1px solid #bacfbe;padding:13px;background:#fff;scroll-margin-top:6px}
+.qc-brand{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.qc-brand .qc-logo{display:grid;place-items:center;background:#e1f1e3;color:#276b40;border-radius:12px;width:42px;height:42px;flex:none}
+.qc-logo svg{width:26px;height:26px}
+.qc-brand small{display:block;font-size:11px;color:#3b7050;font-weight:750;letter-spacing:.04em;text-transform:uppercase}
+.lw-dashboard .qc-brand h3{margin:1px 0 0;color:#213f32;font-size:22px;letter-spacing:-.025em}
+.qc-product{padding:12px;background:#f2f8f2;border:1px solid #dceadf;border-radius:12px;margin:9px 0}
+.qc-product h4{color:#203d2e;font-size:17px;margin:5px 0;word-break:break-word}
+.qc-product p{font-size:12px;color:var(--qc-sub);margin:4px 0}
+.qc-status{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:100px;font-size:11px;font-weight:760;line-height:1.2}
+.qc-status.qc-green,.qc-pill.qc-green{color:#23673b;background:#dff2e3}
+.qc-status.qc-amber,.qc-pill.qc-amber{color:#805515;background:#fcf0d5}
+.qc-status.qc-red,.qc-pill.qc-red{color:#93372e;background:#fce5e0}
+.qc-status.qc-gray,.qc-pill.qc-gray{color:#596b61;background:#edf1ed}
+.qc-small-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:11px 0}
+.qc-small-stat{background:#f5f7f3;border:1px solid #e0e8df;border-radius:10px;padding:8px;min-width:0;display:flex;flex-direction:column;gap:3px}
+.qc-small-stat small{font-size:11px;color:#536c5d;line-height:1.2}
+.qc-small-stat strong{font-size:clamp(16px,4.4vw,22px);color:#234332;font-weight:800;letter-spacing:-.03em;overflow-wrap:anywhere;line-height:1.2}
+.qc-small-stat strong span{font-size:11px;font-weight:700;letter-spacing:0}
+.qc-heading{font-weight:800;color:#244b35;font-size:16px;margin:14px 0 7px}
+.qc-nutrient-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.qc-nutrient{border:1px solid #dce7dc;border-left:4px solid #bccac0;border-radius:10px;padding:9px 8px;display:flex;flex-direction:column;gap:4px;min-height:96px;min-width:0}
+.qc-nutrient.qc-green{border-left-color:#359b55;background:#f6fbf6}
+.qc-nutrient.qc-amber{border-left-color:#d3aa51;background:#fffcf6}
+.qc-nutrient.qc-red{border-left-color:#d56b5d;background:#fff9f7}
+.qc-nutrient.qc-gray{border-left-color:#aab9ad;background:#f8faf8}
+.qc-nutrient small{font-size:11px;font-weight:700;color:#4d6658;line-height:1.15}
+.qc-nutrient strong{font-size:clamp(20px,5vw,27px);color:#284736;font-weight:850;letter-spacing:-.04em;line-height:1.1;overflow-wrap:anywhere}
+.qc-nutrient strong span{font-size:13px;font-weight:700;letter-spacing:0}
+.qc-pill{padding:4px 6px;font-size:11px;font-weight:750;width:max-content;max-width:100%;border-radius:6px;line-height:1.15}
+.qc-subline{font-size:11px;line-height:1.3;color:#536a5c}
+.qc-disclosure{border:1px solid #dce8dd;background:#f7faf7;border-radius:10px;padding:10px;margin:8px 0}
+.qc-disclosure p{font-size:13px;margin:5px 0;overflow-wrap:anywhere}
+.qc-disclosure dl{margin:0}.qc-disclosure dt{font-weight:780;color:#244b35;font-size:13px;margin-top:7px}
+.qc-disclosure dd{margin:2px 0 0;font-size:13px;color:#455e50;overflow-wrap:anywhere}
+.qc-disclosure ul{padding-left:18px;margin:6px 0}.qc-disclosure li{margin:7px 0;font-size:13px;line-height:1.35}
+.qc-disclosure details summary{font-size:13px;color:#335a43}
+.qc-allergy{background:#fff6e9;border-color:#ecd9b6}
+.qc-allergy strong{color:#7c521a}
+.qc-compare-note{font-size:13px;color:#3f634b;line-height:1.4;background:#e7f2e8;border-radius:10px;padding:10px;margin:10px 0}
+.qc-foot{font-size:11px;color:#5b7164;line-height:1.45;margin:7px 0;overflow-wrap:anywhere}
+.qc-foot a{color:#245d40;font-weight:650}
+#quickPanel .lw-actions{margin:9px 0 0}
+#quickPanel .lw-actions button{background:#286647;min-height:45px;font-size:13px;line-height:1.2}
+#quickPanel .lw-actions button.soft{background:#e2efe4;color:#235a39}
+#quickPanel #qcRefreshMeta{background:#e2efe4;color:#235a39}
+#quickPanel #qcRefreshMeta[hidden]{display:none}
+@media(max-width:350px){.lw-dashboard .quick-check{padding:10px}.qc-small-stat{padding:6px}.qc-nutrient{padding:8px 6px}.qc-nutrient strong{font-size:20px}}
+</style></head><body><header><div class="lw-brand-row"><h1><span class="brand-spark" aria-hidden="true">✳</span> LifeWise AI</h1><button id="quickScan" type="button" aria-label="Quick Food Check: scan a barcode" title="Quick Food Check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M7 8v8m3-8v8m4-8v8m3-8v8"/></svg><span>Scan</span></button></div><small>Live healthier. Spend smarter. Age better.</small><button id="install">Install LifeWise AI</button><p id="installhelp" role="status" hidden></p></header><main id="main"></main><nav id="nav"></nav><script> const $=id=>document.getElementById(id), main=$('main');let page='home';const tabs=[['home','⌂ Home'],['nutrition','🍎 Nutrition'],['compare','⇄ Compare'],['savings','🛒 Savings'],['kitchen','▤ Kitchen'],['wellness','♡ Wellness'],['weight','↗ Weight']];let storageOK=true;function read(k,d){try{return JSON.parse(localStorage.getItem('lw-'+k))??d}catch{return d}}function save(k,v){try{localStorage.setItem('lw-'+k,JSON.stringify(v));return true}catch{storageOK=false;alert('Device storage unavailable; changes are temporary.');return false}}let verifiedProducts=read('verified-products',{});if(!verifiedProducts||typeof verifiedProducts!=='object'||Array.isArray(verifiedProducts))verifiedProducts={};let foods=read('foods',[]),inventory=read('inventory',[]),day=new Date().toLocaleDateString('en-CA'),habits=read('habits-'+day,[false,false,false,false]);const todayKey=()=>new Date().toLocaleDateString('en-CA');
 let wellnessLog=read('wellness-log',{}), weighIns=read('weight-log',{}), weightGoal=read('weight-goal',null), mealLog=read('meal-log',[]), savingsLog=read('savings-log',[]);
 const finite=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
 const currentWellness=()=>wellnessLog[todayKey()]||{};
@@ -387,7 +443,7 @@ const lwActualSavings=()=>savingsLog.map((r,i)=>({...r,i})).filter(r=>lwValidDat
 function renderHome22(){
  const w=currentWellness(),meals=dayMeals(),s=lwActualSavings().filter(r=>r.date===todayKey()),count=lwInventoryStock().length;
  const tiles=[['nutrition','Nutrition','Scan a food, check its label'],['compare','Compare','Find the better choice for you'],['savings','Savings','Track grocery savings'],['kitchen','Kitchen',count?count+' in-stock item'+(count===1?'':'s'):'Plan what you have'],['wellness','Wellness','Daily habits and check-ins'],['weight','Weight','My Weight Journey']];
- main.innerHTML=`<div id="lwHome" class="lw-dashboard lw-home"><section class="lw-home-hero"><span class="lw-kicker">Your everyday companion</span><h2>Live healthier.<br>Spend smarter.</h2><p class="lw-subtitle">Small choices today, better habits tomorrow.</p><div class="lw-actions"><button data-go="nutrition">Scan a product</button><button data-go="compare" class="soft">Compare products</button></div></section><section><div class="lw-row-head"><h3>Today</h3><small>${esc(lwDate(todayKey()))}</small></div><div class="lw-home-summary">${lwStat('Food entries logged',String(meals.length),meals.length?Math.round(sum(meals,'cal'))+' kcal logged':'Nothing logged yet')}${lwStat('Water',finite(w.water)?w.water+' fl oz':'—',finite(w.water)?'Logged today':'Not logged')}${lwStat('Activity',finite(w.activity)?w.activity+' min':'—',finite(w.steps)?w.steps+' steps':'Not logged')}${lwStat('Grocery savings',money(sum(s,'value')),'Actual savings recorded')}</div><div class="lw-actions"><button data-go="nutrition">Log food</button><button data-go="wellness" class="soft">Check in</button></div></section><div class="lw-row-head"><h3>Make today count</h3></div><div class="lw-dash-tiles">${tiles.map(([p,t,sub])=>`<button class="lw-tile" data-go="${p}">${lwSvg(p)}<strong>${esc(t)}</strong><small>${esc(sub)}</small></button>`).join('')}</div><section><h3>Food logged today</h3>${meals.map(m=>`<div class="item"><span>${esc(m.name)} · ${Math.round(m.cal)} kcal</span><button data-mealremove="${mealLog.indexOf(m)}">Remove</button></div>`).join('')||'<p class="lw-empty">No food logged as eaten yet.</p>'}</section><section><h3>Saved foods</h3>${foods.map((f,i)=>`<div class="item"><span>${esc(f.name)} · ${f.cal.toFixed(0)} kcal</span><button data-foodremove="${i}">Remove</button></div>`).join('')||'<p class="lw-empty">No saved foods yet.</p>'}</section><p class="muted">Private prototype v2.2.2 · Compact Header • Optional Open Food Facts lookup • No medical advice</p></div>`;
+ main.innerHTML=`<div id="lwHome" class="lw-dashboard lw-home"><section class="lw-home-hero"><span class="lw-kicker">Your everyday companion</span><h2>Live healthier.<br>Spend smarter.</h2><p class="lw-subtitle">Small choices today, better habits tomorrow.</p><div class="lw-actions"><button data-go="nutrition">Scan a product</button><button data-go="compare" class="soft">Compare products</button></div></section><section><div class="lw-row-head"><h3>Today</h3><small>${esc(lwDate(todayKey()))}</small></div><div class="lw-home-summary">${lwStat('Food entries logged',String(meals.length),meals.length?Math.round(sum(meals,'cal'))+' kcal logged':'Nothing logged yet')}${lwStat('Water',finite(w.water)?w.water+' fl oz':'—',finite(w.water)?'Logged today':'Not logged')}${lwStat('Activity',finite(w.activity)?w.activity+' min':'—',finite(w.steps)?w.steps+' steps':'Not logged')}${lwStat('Grocery savings',money(sum(s,'value')),'Actual savings recorded')}</div><div class="lw-actions"><button data-go="nutrition">Log food</button><button data-go="wellness" class="soft">Check in</button></div></section><div class="lw-row-head"><h3>Make today count</h3></div><div class="lw-dash-tiles">${tiles.map(([p,t,sub])=>`<button class="lw-tile" data-go="${p}">${lwSvg(p)}<strong>${esc(t)}</strong><small>${esc(sub)}</small></button>`).join('')}</div><section><h3>Food logged today</h3>${meals.map(m=>`<div class="item"><span>${esc(m.name)} · ${Math.round(m.cal)} kcal</span><button data-mealremove="${mealLog.indexOf(m)}">Remove</button></div>`).join('')||'<p class="lw-empty">No food logged as eaten yet.</p>'}</section><section><h3>Saved foods</h3>${foods.map((f,i)=>`<div class="item"><span>${esc(f.name)} · ${f.cal.toFixed(0)} kcal</span><button data-foodremove="${i}">Remove</button></div>`).join('')||'<p class="lw-empty">No saved foods yet.</p>'}</section><p class="muted">Private prototype v2.3 · Quick Food Check • Optional Open Food Facts lookup • No medical advice</p></div>`;
 }
 let kitchenFilter='All',kitchenDraft=null,kitchenEditIndex=null;
 const kitchenLocations=[['Freezer','Freezer'],['Refrigerator','Fridge'],['Pantry','Pantry']];
@@ -465,7 +521,93 @@ function renderWellness22(){
  main.querySelectorAll('[data-habit]').forEach(c=>c.onchange=()=>{habits[+c.dataset.habit]=c.checked;save('habits-'+day,habits);render()});
  $('savewellness').onclick=()=>{const keys=['water','sleep','steps','activity'];if(keys.some(k=>$(k).value.trim()!==''&&!valid([k]))||($('sleep').value!==''&&n('sleep')>24)||($('activity').value!==''&&n('activity')>1440)||($('steps').value!==''&&!Number.isInteger(n('steps'))))return $('wellstatus').textContent='Check your entries (sleep 0–24 hours, steps whole numbers, activity 0–1440 minutes).';const record=Object.fromEntries(keys.map(k=>[k,$(k).value.trim()===''?null:n(k)]));record.mood=$('mood').value;record.energy=$('energy').value;const next={...wellnessLog,[todayKey()]:record};if(save('wellness-log',next)){wellnessLog=next;render();$('wellstatus').textContent='Check-in saved.'}};
 }
-function go(p){stopScan();page=p;render();window.scrollTo(0,0)}const navIcons={home:'<path d="M3 10.7 12 3l9 7.7M5 10v10h5v-6h4v6h5V10"/>',nutrition:'<path d="M12 8c-3-4-8-2-8 3 0 5 3 10 7 9l1-1 1 1c4 1 7-4 7-9 0-5-5-7-8-3Zm0 0c0-4 2-6 5-6"/>',compare:'<path d="M3 7h16m-5-5 5 5-5 5m7 5H5m5-5-5 5 5 5"/>',savings:'<path d="M12 2v20M17 6H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H7"/>',kitchen:'<path d="M4 4h16v16H4zm0 7h16M8 7h2m4 7h3M8 14h2"/>',wellness:'<path d="M20 5a5 5 0 0 0-8 2 5 5 0 0 0-8-2c-4 4 0 8 8 15 8-7 12-11 8-15Z"/>',weight:'<path d="M5 21h14l1-15a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2l1 15ZM8 10a4 4 0 0 1 8 0m-4 0 2-3"/>',};const navTitles={home:'Home',nutrition:'Nutrition',compare:'Compare',savings:'Savings',kitchen:'Kitchen',wellness:'Wellness',weight:'Weight'};function navButton(p){return `<button data-go="${p}" class="${p===page?'active':''}" ${p===page?'aria-current="page"':''}><svg class="navicon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${navIcons[p]}</svg><span class="navtitle">${navTitles[p]}</span></button>`;}function render(){const now=todayKey();if(now!==day){day=now;habits=read('habits-'+day,[false,false,false,false])} $('nav').innerHTML=tabs.map(([p])=>navButton(p)).join('');if(page==='home')renderHome22(); if(page==='nutrition'){main.innerHTML=`<div id="lwNutrition" class="lw-dashboard lw-nutrition">${lwHead('Food & Nutrition','Know what you eat.','Scan a barcode or enter the label to see what is in your food.')}<section><div class="compact"><span><b>${comparisons.length}/4</b> comparison products</span><button data-go="compare" class="soft">View comparison</button></div></section><section class="lw-scan-hero"><div class="lw-scan-head">${lwSvg('nutrition')}<div><h3>Find a food by barcode</h3><p class="muted">Start with your camera or enter the barcode manually.</p></div></div><button id="scan" class="wide">Scan with camera</button><label for="barcode">Barcode numbers</label><input id="barcode" inputmode="numeric" maxlength="14" placeholder="Enter the numbers below the barcode"><button id="lookup" class="wide">Find product</button><div id="scanpanel" hidden><video id="scanvideo" playsinline muted style="width:100%;max-height:340px;background:#173e31;border-radius:12px;margin-top:12px"></video><button id="stopscan" class="wide">Stop camera</button></div><p id="scanstatus" class="muted" aria-live="polite"></p><div id="productcard"></div><p id="lookupstatus" aria-live="polite" class="muted"></p><button id="kitchenProductBtn" class="wide soft" type="button">Use product in Kitchen</button><p id="kitchenProductStatus" class="muted" role="status"></p><p class="muted">Data: <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener">Open Food Facts</a> (ODbL). Internet required. Check the package label; data may be missing or outdated. Only the barcode is sent for lookup.</p></section><section><details id="manual" open><summary>Edit nutrition and portion</summary><div class="nutri-group" style="margin:14px 0">
+// Quick Food Check: per-label serving context, no universal food score.
+const qcDvRefs=[
+ {key:'sodium',label:'Sodium',unit:'mg',dv:2300,better:'less'},
+ {key:'sat',label:'Saturated fat',unit:'g',dv:20,better:'less'},
+ {key:'added',label:'Added sugars',unit:'g',dv:50,better:'less'},
+ {key:'fiber',label:'Dietary fiber',unit:'g',dv:28,better:'more'}
+];
+function qcNumber(v){if(typeof v==='string'){if(!v.trim()||!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(v.trim()))return null;v=Number(v)}return typeof v==='number'&&Number.isFinite(v)&&v>=0?v:null}
+const qcFmt=v=>v===null?'—':v>=1000000?v.toExponential(2):String(Number(v.toFixed(2)));
+function qcNutrientAssessment(fields,basisReady,conflicts=[]){
+ const number=k=>qcNumber(fields[k]),bad=new Set(conflicts||[]);
+ if(number('added')!==null&&number('sugar')!==null&&number('added')>number('sugar'))bad.add('added');
+ if(number('sat')!==null&&number('fat')!==null&&number('sat')>number('fat'))bad.add('sat');
+ if(number('fiber')!==null&&number('carbs')!==null&&number('fiber')>number('carbs'))bad.add('fiber');
+ return qcDvRefs.map(def=>{
+  const amount=number(def.key);
+  if(amount===null)return {...def,amount:null,pct:null,level:'gray',caption:'Not available',why:'Not supplied; not assumed zero.'};
+  if(!basisReady||bad.has(def.key))return {...def,amount,pct:null,level:'gray',caption:'Check label',why:'Serving basis or nutrient value needs review.'};
+  const pct=amount/def.dv*100,low=pct<=5,high=pct>=20;
+  if(!Number.isFinite(pct))return {...def,amount,pct:null,level:'gray',caption:'Check label',why:'Value could not be assessed.'};
+  const level=def.better==='more'?(high?'green':'amber'):(low?'green':high?'red':'amber');
+  return {...def,amount,pct,level,caption:low?'Low %DV':high?'High %DV':'Between low & high',why:def.better==='more'?'Generally aim for more fiber.':'Generally aim for less '+def.label.toLowerCase()+'.'};
+ });
+}
+const qcPlain=(v,max=16000)=>typeof v==='string'?v.trim().slice(0,max):'';
+const qcTagNames=arr=>Array.isArray(arr)?arr.slice(0,50).map(x=>qcPlain(x,110)).filter(x=>x&&!/^(?:[a-z]{2}:)?(?:none|no|unknown|not[- ]available|not[- ]specified|not[- ]applicable)$/i.test(x)).map(x=>x.replace(/^en:/i,'').replace(/-/g,' ')):[];
+function qcDisclosure(raw,tags){const arr=qcTagNames(tags);const text=qcPlain(raw,1500);if(text&&!/^(?:[a-z]{2}:)?(?:none|no|no allergens?|allergen[- ]free|unknown|not[- ]available|not[- ]specified|not[- ]applicable|not declared)$/i.test(text))arr.unshift(text.replace(/^en:/i,''));return [...new Set(arr)].join('; ')}
+function qcCategoryTag(tags){
+ if(!Array.isArray(tags))return '';
+ const tag=tags.filter(t=>typeof t==='string'&&/^en:[a-z0-9-]{3,100}$/.test(t)).at(-1)||'';
+ return ['en:foods','en:food','en:beverages','en:plant-based-foods-and-beverages','en:plant-based-foods','en:groceries','en:snacks'].includes(tag)?'':tag;
+}
+function qcMetaFromProduct(p,code){
+ const t=qcNumber(p?.last_modified_t);
+ let updated='';
+ if(t!==null&&t>0&&t<8640000000000){try{updated=new Date(t*1000).toISOString().slice(0,10)}catch{}}
+ return {code:/^\d{8,14}$/.test(code)?code:'',ingredients:qcPlain(p?.ingredients_text_en)||qcPlain(p?.ingredients_text),allergens:qcDisclosure(p?.allergens,p?.allergens_tags),traces:qcDisclosure(p?.traces,p?.traces_tags),updated,categoryTag:qcCategoryTag(p?.categories_tags),source:'Open Food Facts'};
+}
+function qcSavedMeta(v,code){
+ if(!v||v.code!==code)return null;
+ return {code,ingredients:qcPlain(v.ingredients),allergens:qcPlain(v.allergens,3000),traces:qcPlain(v.traces,3000),updated:/^\d{4}-\d{2}-\d{2}$/.test(v.updated||'')?v.updated:'',categoryTag:qcCategoryTag([v.categoryTag]),source:'Open Food Facts'};
+}
+const qcIngredientRules=[
+ [/\b(?:cane sugar|brown sugar|table sugar|high fructose corn syrup|corn syrup|glucose syrup|dextrose|sucrose|fructose|honey|agave syrup|maple syrup|sugar)\b/i,'Sweetening ingredient','Check the Includes Added Sugars amount. Ingredient names do not establish quantity.'],
+ [/\b(?:sodium chloride|sea salt|salt)\b/i,'Salt listed','Check sodium per serving and its % Daily Value. Sodium can also come from other ingredients.'],
+ [/\b(?:whole[- ]grain(?: wheat| oats)?|whole wheat(?: flour)?|whole oats|rolled oats|oatmeal)\b/i,'Whole-grain ingredient','A listed grain ingredient may contribute fiber. The ingredient list alone does not establish fiber content.'],
+ [/\b(?:psyllium|chicory root fiber|chicory fibre|inulin|soluble corn fiber|soluble corn fibre)\b/i,'Fiber ingredient','Compare the listed dietary fiber grams, rather than assuming that a fiber ingredient means high fiber.'],
+ [/\b(?:sucralose|aspartame|acesulfame potassium|acesulfame k|stevia|steviol glycosides|erythritol|monk fruit extract)\b/i,'Other sweetener listed','Sweeteners may replace some sugar. Check the actual added-sugar amount; their presence alone is not a safety verdict.'],
+ [/\b(?:lecithin|mono- and diglycerides|mono and diglycerides)\b/i,'Emulsifying ingredient','Commonly used to help ingredients blend. Its presence alone is not a health or safety verdict.'],
+ [/\b(?:xanthan gum|guar gum|pectin|carrageenan|locust bean gum)\b/i,'Texture ingredient','Commonly used for thickness or texture. Its presence alone is not a health or safety verdict.'],
+ [/\b(?:potassium sorbate|sodium benzoate|calcium propionate|sorbic acid)\b/i,'Preserving ingredient','Commonly used to help preserve food. Its presence alone does not show that a food is unsafe.']
+];
+function qcIngredientHighlights(text){return qcIngredientRules.map(([re,label,why])=>{const m=String(text||'').match(re);return m?{match:m[0],label,why}:null}).filter(Boolean)}
+function qcAlternatives(rows){
+ const suggestions=rows.filter(r=>r.pct!==null&&((r.better==='less'&&r.pct>=20)||(r.better==='more'&&r.pct<=5))).map(r=>r.better==='less'?'less '+r.label.toLowerCase():'more '+r.label.toLowerCase());
+ return suggestions.length?'For this preference, compare similar products for '+suggestions.join(', ')+'. Choose equal quantities in Compare when units match.':'Try scanning another similar product and compare the nutrient or price priority that matters to you. Equal quantities make like-for-like comparison easier.';
+}
+// Candidates come ONLY from existing user-checked products with the same recorded specific database category and unit.
+function qcFindAlternatives(current,profiles,compared,rows){
+ if(!current?.checked||!current.code||!current.quickCategory||!finite(current.base)||current.base<=0)return [];
+ const category=current.quickCategory,seen=new Set([current.code]),candidates=[];
+ const records=[...Object.entries(profiles||{}).map(([code,p])=>({code,name:p?.name,unit:p?.basis,base:p?.fields?.base,fields:p?.fields,checked:typeof p?.checkedOn==='string',quickCategory:qcSavedMeta(p?.quickMeta,code)?.categoryTag,price:null,pack:null,packUnit:p?.basis})),...(Array.isArray(compared)?compared:[])];
+ const focus=rows.filter(r=>r.pct!==null&&((r.better==='less'&&r.pct>=20)||(r.better==='more'&&r.pct<=5))).map(r=>r.key);
+ for(const x of records){
+  if(!x?.checked||!x.code||seen.has(x.code)||x.quickCategory!==category||x.unit!==current.unit||!finite(x.base)||x.base<=0||!x.fields||typeof x.name!=='string'||!x.name.trim()||!['cal','protein','carbs','fat','sodium'].every(k=>qcNumber(x.fields[k])!==null))continue;
+  seen.add(x.code);
+  const improvements=qcDvRefs.filter(r=>!focus.length||focus.includes(r.key)).map(r=>{
+   const a=qcNumber(current.fields[r.key]),b=qcNumber(x.fields[r.key]);
+   if(a===null||b===null)return null;
+   const av=a*100/current.base,bv=b*100/x.base;
+   if(!Number.isFinite(av)||!Number.isFinite(bv)||(r.better==='less'?av-bv:bv-av)<=1e-7)return null;
+   return {label:r.label,better:r.better,unit:r.unit,current:av,candidate:bv};
+  }).filter(Boolean);
+  if(improvements.length){const fields=Object.fromEntries(cmpRows.map(([k])=>[k,qcNumber(x.fields[k])]));candidates.push({product:{code:x.code,name:x.name,unit:x.unit,base:x.base,fields,checked:true,quickCategory:category,price:x.price??null,pack:x.pack??null,packUnit:x.packUnit||x.unit},improvements})}
+ }
+ return candidates.sort((a,b)=>b.improvements.length-a.improvements.length).slice(0,3);
+}
+function qcPairList(list,items){
+ let next=list.slice();
+ for(const x of items){const i=x.code?next.findIndex(c=>c.code===x.code):-1;if(i>=0){const old=next[i],same=old.unit===x.unit;next[i]={...x,price:old.price??null,pack:same?old.pack??null:null,packUnit:same?old.packUnit:x.unit}}else{if(next.length>=4)return null;next.push(x)}}
+ return next;
+}
+const qcMetadataFields='ingredients_text,ingredients_text_en,allergens,allergens_tags,traces,traces_tags,last_modified_t,categories_tags,code';
+let qcAutoMode=false;
+function qcLaunch(){go('nutrition');qcAutoMode=true;const scan=$('scan');scan.click();const panel=$('scanpanel');(panel.hidden?$('scanstatus'):panel).scrollIntoView?.({behavior:'smooth',block:'start'});}
+
+function go(p){stopScan();qcAutoMode=false;page=p;render();window.scrollTo(0,0)}const navIcons={home:'<path d="M3 10.7 12 3l9 7.7M5 10v10h5v-6h4v6h5V10"/>',nutrition:'<path d="M12 8c-3-4-8-2-8 3 0 5 3 10 7 9l1-1 1 1c4 1 7-4 7-9 0-5-5-7-8-3Zm0 0c0-4 2-6 5-6"/>',compare:'<path d="M3 7h16m-5-5 5 5-5 5m7 5H5m5-5-5 5 5 5"/>',savings:'<path d="M12 2v20M17 6H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H7"/>',kitchen:'<path d="M4 4h16v16H4zm0 7h16M8 7h2m4 7h3M8 14h2"/>',wellness:'<path d="M20 5a5 5 0 0 0-8 2 5 5 0 0 0-8-2c-4 4 0 8 8 15 8-7 12-11 8-15Z"/>',weight:'<path d="M5 21h14l1-15a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2l1 15ZM8 10a4 4 0 0 1 8 0m-4 0 2-3"/>',};const navTitles={home:'Home',nutrition:'Nutrition',compare:'Compare',savings:'Savings',kitchen:'Kitchen',wellness:'Wellness',weight:'Weight'};function navButton(p){return `<button data-go="${p}" class="${p===page?'active':''}" ${p===page?'aria-current="page"':''}><svg class="navicon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${navIcons[p]}</svg><span class="navtitle">${navTitles[p]}</span></button>`;}function render(){const now=todayKey();if(now!==day){day=now;habits=read('habits-'+day,[false,false,false,false])} $('nav').innerHTML=tabs.map(([p])=>navButton(p)).join('');if(page==='home')renderHome22(); if(page==='nutrition'){main.innerHTML=`<div id="lwNutrition" class="lw-dashboard lw-nutrition">${lwHead('Food & Nutrition','Know what you eat.','Scan a barcode or enter the label to see what is in your food.')}<section><div class="compact"><span><b>${comparisons.length}/4</b> comparison products</span><button data-go="compare" class="soft">View comparison</button></div></section><section class="lw-scan-hero"><div class="lw-scan-head">${lwSvg('nutrition')}<div><h3>Find a food by barcode</h3><p class="muted">Start with your camera or enter the barcode manually.</p></div></div><button id="scan" class="wide">Scan with camera</button><label for="barcode">Barcode numbers</label><input id="barcode" inputmode="numeric" maxlength="14" placeholder="Enter the numbers below the barcode"><button id="lookup" class="wide">Find product</button><div id="scanpanel" hidden><video id="scanvideo" playsinline muted style="width:100%;max-height:340px;background:#173e31;border-radius:12px;margin-top:12px"></video><button id="stopscan" class="wide">Stop camera</button></div><p id="scanstatus" class="muted" aria-live="polite"></p><div id="productcard"></div><p id="lookupstatus" aria-live="polite" class="muted"></p><button id="kitchenProductBtn" class="wide soft" type="button">Use product in Kitchen</button><p id="kitchenProductStatus" class="muted" role="status"></p><p class="muted">Data: <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener">Open Food Facts</a> (ODbL). Internet required. Check the package label; data may be missing or outdated. Only the barcode is sent for lookup.</p></section><section id="quickPanel" class="quick-check" hidden aria-label="Quick Food Check results"><div class="qc-brand"><span class="qc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><small>LifeWise AI · Label insights</small><h3>Quick Food Check</h3></div></div><div id="qcContent" aria-live="polite"></div><div class="lw-actions"><button id="qcCompare" type="button">Review label to compare</button><button id="qcScanAgain" type="button" class="soft">Scan another food</button></div><p id="qcCompareStatus" class="muted" role="status"></p><button id="qcRefreshMeta" class="wide soft" type="button" hidden>Refresh database disclosures</button><p id="qcMetaStatus" class="muted" role="status"></p></section><section><details id="manual" open><summary>Edit nutrition and portion</summary><div class="nutri-group" style="margin:14px 0">
 <h3>Read the nutrition label from a photo <small>(beta)</small></h3>
 <p class="muted">Photograph the complete single-column Nutrition Facts panel, straight on, with good light. The photo is read on this device, not uploaded. Review all numbers before using them.</p>
 <label for="ocrFile">Take or select a label photo</label><input id="ocrFile" type="file" accept="image/*" capture="environment">
@@ -477,9 +619,89 @@ function go(p){stopScan();page=p;render();window.scrollTo(0,0)}const navIcons={h
 <p class="muted">Only the recognized values will be filled; unread values are cleared, not set to zero. Double-check the package and confirm before calculating.</p>
 </div>
 </div>
-<p class="muted">Enter actual nutrition from your package label. Blank fields are not assumed to be zero.</p><label for="name">Food name</label><input id="name" value="" placeholder="Food name on the package"><div class="nutri-grid"><div><label for="basis">Label measurement unit</label><select id="basis"><option value="g">Grams (g)</option><option value="ml">Milliliters (mL)</option></select></div><div>${field('base','Serving size on label','')}</div></div><label for="amount">How much did you eat?</label><div class="portion-buttons"><button id="halfportion" type="button">½ serving</button><button id="oneportion" type="button">1 serving</button><button id="twoportion" type="button">2 servings</button></div><details id="portiondetail"><summary>Custom amount</summary>${field('amount','Amount consumed (same unit as label)','')}</details><p id="portiontext" class="muted">1 serving · change only if needed.</p><div class="nutri-grid"><div class="nutri-group">${field('cal','Calories per label serving','')}${field('protein','Protein (g)','')}${field('sodium','Sodium (mg)','')}</div><div class="nutri-group">${field('fat','Total fat (g)','')}<div class="subnutrient">${field('sat','Saturated fat (g, optional)','')}${field('trans','Trans fat (g, optional)','')}</div>${field('chol','Cholesterol (mg, optional)','')}</div><div class="nutri-group" style="grid-column:1/-1">${field('carbs','Total carbohydrate (g)','')}<div class="subnutrient">${field('fiber','Dietary fiber (g, optional)','')}${field('sugar','Total sugars (g, optional)','')}<div class="subnutrient">${field('added','Includes added sugars (g, optional)','')}</div></div></div></div><details id="micronutrients" style="margin-top:14px" open><summary>Vitamins &amp; minerals (optional)</summary><div class="nutri-grid"><div>${field('calcium','Calcium (mg)','')}</div><div>${field('iron','Iron (mg)','')}</div><div>${field('potassium','Potassium (mg)','')}</div><div>${field('vitd','Vitamin D (mcg)','')}</div></div></details><p class="muted">Blank optional nutrients mean not available, not zero. Match the units and serving on your package.</p><div id="confirmPanel" class="result" hidden><b>Check the suggested values against your label</b><p id="suggestionNote" class="muted"></p><label><input type="checkbox" id="labelConfirmed"> I checked the reference amount, unit and all entered nutrients against the package; I corrected any differences.</label></div><button id="calc" class="wide">Calculate nutrition</button></details><div id="result" aria-live="polite"></div></section></div>` ;let needsLabelConfirmation=false,activeBarcode='',priorVerifiedDate=null;
+<p class="muted">Enter actual nutrition from your package label. Blank fields are not assumed to be zero.</p><label for="name">Food name</label><input id="name" value="" placeholder="Food name on the package"><div class="nutri-grid"><div><label for="basis">Label measurement unit</label><select id="basis"><option value="g">Grams (g)</option><option value="ml">Milliliters (mL)</option></select></div><div>${field('base','Serving size on label','')}</div></div><label for="amount">How much did you eat?</label><div class="portion-buttons"><button id="halfportion" type="button">½ serving</button><button id="oneportion" type="button">1 serving</button><button id="twoportion" type="button">2 servings</button></div><details id="portiondetail"><summary>Custom amount</summary>${field('amount','Amount consumed (same unit as label)','')}</details><p id="portiontext" class="muted">1 serving · change only if needed.</p><div class="nutri-grid"><div class="nutri-group">${field('cal','Calories per label serving','')}${field('protein','Protein (g)','')}${field('sodium','Sodium (mg)','')}</div><div class="nutri-group">${field('fat','Total fat (g)','')}<div class="subnutrient">${field('sat','Saturated fat (g, optional)','')}${field('trans','Trans fat (g, optional)','')}</div>${field('chol','Cholesterol (mg, optional)','')}</div><div class="nutri-group" style="grid-column:1/-1">${field('carbs','Total carbohydrate (g)','')}<div class="subnutrient">${field('fiber','Dietary fiber (g, optional)','')}${field('sugar','Total sugars (g, optional)','')}<div class="subnutrient">${field('added','Includes added sugars (g, optional)','')}</div></div></div></div><details id="micronutrients" style="margin-top:14px" open><summary>Vitamins &amp; minerals (optional)</summary><div class="nutri-grid"><div>${field('calcium','Calcium (mg)','')}</div><div>${field('iron','Iron (mg)','')}</div><div>${field('potassium','Potassium (mg)','')}</div><div>${field('vitd','Vitamin D (mcg)','')}</div></div></details><p class="muted">Blank optional nutrients mean not available, not zero. Match the units and serving on your package.</p><div id="confirmPanel" class="result" hidden><b>Check the suggested values against your label</b><p id="suggestionNote" class="muted"></p><label><input type="checkbox" id="labelConfirmed"> I checked the reference amount, unit and all entered nutrients against the package; I corrected any differences.</label></div><button id="qcManualCheck" class="wide soft" type="button">View Quick Food Check</button><button id="calc" class="wide">Calculate nutrition</button></details><div id="result" aria-live="polite"></div></section></div>` ;let needsLabelConfirmation=false,activeBarcode='',priorVerifiedDate=null;
 const optionalFields=['sugar','added','sat','trans','chol','fiber','calcium','iron','potassium','vitd'];
 const profileFields=['base','cal','protein','carbs','fat','sodium',...optionalFields];
+// This section is scoped to a Nutrition render. Every scan uses the existing camera and lookup.
+const qcPanelEl=$('quickPanel');
+let qcState={origin:'manual',code:'',meta:null,conflicts:[],ambiguous:false,edited:false,loading:false,suspended:false,message:''};
+function qcStateReset(extra={}){qcState={origin:'manual',code:'',meta:null,conflicts:[],ambiguous:false,edited:false,loading:false,suspended:false,message:'',...extra};$('qcMetaStatus').textContent='';$('qcCompareStatus').textContent=''}
+function qcReadFields(){return Object.fromEntries(profileFields.filter(k=>k!=='base').map(k=>[k,qcNumber($(k).value)]))}
+function qcScroll(){qcPanelEl.scrollIntoView?.({behavior:'smooth',block:'start'})}
+function qcRender(force=false,scroll=false){
+ const name=$('name').value.trim(),base=qcNumber($('base').value),unit=$('basis').value,fields=qcReadFields(),checked=needsLabelConfirmation&&$('labelConfirmed').checked,hasBasis=base!==null&&base>0&&['g','ml'].includes(unit);
+ const visible=force||qcState.loading||name||hasBasis||Object.values(fields).some(v=>v!==null)||qcState.message;
+ if(qcState.suspended||!visible){qcPanelEl.hidden=true;return}
+ qcPanelEl.hidden=false;
+ const content=$('qcContent'),compareBtn=$('qcCompare'),metaBtn=$('qcRefreshMeta');
+ if(qcState.loading){content.innerHTML='<p class="qc-product"><b>Looking up your barcode…</b><br>Quick Check is waiting for actual product data.</p>';compareBtn.disabled=true;metaBtn.hidden=true;if(scroll)qcScroll();return}
+ const basisReady=hasBasis&&(checked||!qcState.ambiguous),rows=qcNutrientAssessment(fields,basisReady,checked?[]:qcState.conflicts);
+ const source=checked?(priorVerifiedDate?'Previously checked by you · '+priorVerifiedDate:'Nutrition label checked by you'):qcState.edited?'Edited / photo values · review label':qcState.origin==='database'?'Database suggestions · not label checked':'Manual label entry · not independently verified';
+ const sourceClass=checked?'qc-green':qcState.origin==='database'||qcState.edited?'qc-amber':'qc-gray';
+ const meta=qcState.meta,highlights=qcIngredientHighlights(meta?.ingredients);
+ const caution=!checked&&(qcState.ambiguous||qcState.conflicts.length)?(qcState.ambiguous?'Serving conversion is uncertain; check the package before relying on suggested amounts. ':'')+(qcState.conflicts.length?'Conflicting database values: '+qcState.conflicts.map(k=>qcDvRefs.find(x=>x.key===k)?.label||({cal:'calories',protein:'protein',carbs:'total carbohydrates',fat:'total fat',sugar:'total sugars',trans:'trans fat',chol:'cholesterol',calcium:'calcium',iron:'iron',potassium:'potassium',vitd:'vitamin D'})[k]||k).join(', ')+'. Verify the label.':''):'';
+ const id=qcState.code&&/^\d{8,14}$/.test(qcState.code)?qcState.code:'';
+ const current={code:id,name,unit,base,fields,checked:!!checked,quickCategory:meta?.categoryTag||'',price:null,pack:null,packUnit:unit};
+ const alternatives=qcFindAlternatives(current,verifiedProducts,comparisons,rows);
+ const alternativeText=alternatives.length?'<p>Previously label-checked by you, in a matching database category: <b>'+esc(current.quickCategory.replace(/^en:/,'').replace(/-/g,' '))+'</b>. Verify similar use and packaging; availability is unknown. No overall health ranking.</p>'+alternatives.map((a,i)=>'<div class="qc-disclosure"><b>'+esc(a.product.name)+'</b><ul>'+a.improvements.slice(0,3).map(m=>'<li>'+esc((m.better==='less'?'Less ':'More ')+m.label.toLowerCase())+': '+esc(qcFmt(m.candidate)+' vs '+qcFmt(m.current)+' '+m.unit+' per 100 '+(unit==='ml'?'mL':'g'))+'</li>').join('')+'</ul><button data-qc-alt="'+i+'" class="wide soft" type="button">Compare these two checked products</button></div>').join(''):'<p><b>No verified alternatives yet.</b> '+(checked?'No matching, previously label-checked product with a recorded category and better value for these criteria was found. ':'Confirm this package label first to compare against previously checked foods. ')+'Scan a similar product and compare it; no substitute or store availability is assumed.</p>';
+ const dataLink=id?'<a href="https://world.openfoodfacts.org/product/'+id+'" target="_blank" rel="noopener">Open product database record</a>':'';
+ const amount=(value,u)=>value===null?'—':esc(qcFmt(value))+' <span>'+esc(u)+'</span>';
+ const stat=(label,value,u)=>'<div class="qc-small-stat"><small>'+label+'</small><strong>'+amount(value,u)+'</strong></div>';
+ const row=r=>'<div class="qc-nutrient '+r.level+'"><small>'+r.label+'</small><strong>'+amount(r.amount,r.unit)+'</strong><div class="qc-pill '+r.level+'">'+r.caption+'</div><span class="qc-subline">'+(r.pct===null?esc(r.why):'≈ '+esc(qcFmt(r.pct))+'% DV · '+esc(r.why))+'</span></div>';
+ content.innerHTML='<div class="qc-product"><span class="qc-status '+sourceClass+'">'+esc(source)+'</span><h4>'+esc(name||'Food label not entered')+'</h4><p>'+(hasBasis?'One label serving: '+esc(qcFmt(base)+' '+(unit==='ml'?'mL':'g')):'Serving size not confirmed; check the package.')+(id?' · Barcode '+esc(id):'')+'</p>'+(qcState.message?'<p>'+esc(qcState.message)+'</p>':'')+(caution?'<p><b>'+esc(caution)+'</b></p>':'')+'</div><div class="qc-small-stats">'+stat('Calories',fields.cal,'kcal')+stat('Protein',fields.protein,'g')+stat('Total sugars',fields.sugar,'g')+'</div><h4 class="qc-heading">Nutrition highlights per label serving</h4><div class="qc-nutrient-grid">'+rows.map(row).join('')+'</div><p class="qc-foot">Green: low sodium, saturated fat or added sugars, or high fiber. Amber: intermediate values or low/intermediate fiber. Red: high sodium, saturated fat or added sugars. Gray: unavailable or unclear. These are nutrition cues, not a universal healthy/unhealthy verdict. <a href="https://www.fda.gov/food/nutrition-facts-label/lows-and-highs-percent-daily-value-nutrition-facts-label" target="_blank" rel="noopener">FDA guidance</a>: 5% DV or less is low; 20% or more is high. General adult reference DVs: sodium 2,300 mg, saturated fat 20 g, added sugars 50 g, fiber 28 g. Total sugars have no %DV. Personal needs vary.</p>'+
+ '<div class="qc-disclosure"><h4 class="qc-heading" style="margin-top:0">Ingredient insights</h4>'+(meta?.ingredients?(highlights.length?'<ul>'+highlights.map(h=>'<li><b>'+esc(h.label)+': '+esc(h.match)+'</b><br>'+esc(h.why)+'</li>').join('')+'</ul>':'<p>No matching ingredient highlights in the available database text. This does not establish absence or safety.</p>')+'<details><summary>Full available ingredient text</summary><p>'+esc(meta.ingredients)+'</p></details>':'<p>Ingredient information is not available from this record. Read the package ingredient list.</p>')+'<p class="qc-foot">Ingredient text is from the product database, not independently verified. Ingredients, additives, GMO status or organic status are not blanket measures of safety.</p></div>'+
+ '<div class="qc-disclosure qc-allergy"><h4 class="qc-heading" style="margin-top:0">Allergen disclosures</h4><dl><dt>Allergens listed in database</dt><dd>'+esc(meta?.allergens||'Not available or not disclosed in this record.')+'</dd><dt>Possible traces / cross-contact listed</dt><dd>'+esc(meta?.traces||'Not available or not disclosed in this record.')+'</dd></dl><p><strong>Never assume allergen-free.</strong> Verify the actual package, including any Contains and May contain statements, every time. If unsure, do not buy or eat it; contact the manufacturer. <a href="https://www.fda.gov/consumers/consumer-updates/have-food-allergies-read-label" target="_blank" rel="noopener">FDA allergen guidance</a>.</p></div>'+
+ '<div class="qc-compare-note"><b>Find an alternative for your needs</b><br>'+esc(qcAlternatives(rows))+alternativeText+'</div>'+
+ '<p class="qc-foot">'+(dataLink?dataLink+' · ':'')+(meta?.updated?'Database record updated '+esc(meta.updated)+' (not necessarily the package date). ':'')+(checked?'Nutrition numbers were checked by you; ingredient and allergen data remain separate. ':'')+'No automatic health diagnosis or personalised medical recommendation.</p>';
+ for(const el of content.querySelectorAll('[data-qc-alt]'))el.onclick=()=>{
+  const alt=alternatives[Number(el.dataset.qcAlt)];if(!alt||!$('labelConfirmed').checked||qcState.suspended)return;
+  $('calc').click();
+  if(!$('result').innerHTML.includes('id="addcompare"')){$('qcCompareStatus').textContent='Resolve the nutrition label errors before comparing.';$('manual').open=true;$('manual').scrollIntoView?.({behavior:'smooth',block:'start'});return;}
+  const next=qcPairList(comparisons,[current,alt.product]);
+  if(!next){$('qcCompareStatus').textContent='Compare is full. Remove a product before adding this pair.';return;}
+  if(storeComparisons(next))go('compare');
+ };
+ compareBtn.disabled=!hasBasis||!name;
+ compareBtn.textContent=needsLabelConfirmation&&!checked?'Review label to compare':'Add to Compare';
+ metaBtn.hidden=!(id&&qcState.origin==='saved'&&navigator.onLine);
+ metaBtn.disabled=false;
+ if(scroll)qcScroll();
+}
+function qcEdited(kind){
+ if(qcState.suspended)return;
+ qcState.edited=true;if(kind==='photo')qcState.message='Photo suggestions need package confirmation.';
+ qcRender();
+}
+function qcLookupFailed(message){
+ qcState.loading=false;qcState.origin='manual';qcState.message=message||'No database nutrition record available. Enter information from the package label.';
+ qcRender(true,qcAutoMode);qcAutoMode=false;
+}
+async function qcRefreshSavedMetadata(){
+ const code=qcState.code,state=qcState,button=$('qcRefreshMeta'),status=$('qcMetaStatus');
+ if(!/^\d{8,14}$/.test(code)||qcState.origin!=='saved'||!navigator.onLine)return;
+ button.disabled=true;status.textContent='Checking the database disclosures…';
+ try{
+  const response=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields='+qcMetadataFields,{signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw Error('No current database record');
+  const data=await response.json();
+  if($('quickPanel')!==qcPanelEl||qcState!==state||$('barcode').value.trim()!==code)return;
+  if(data.status!==1||!data.product)throw Error('No current database disclosures');
+  state.meta=qcMetaFromProduct(data.product,code);qcRender(true);status.textContent='Database disclosures updated for this view. Saved nutrition values are unchanged.';
+ }catch(e){if($('quickPanel')===qcPanelEl&&qcState===state){status.textContent='Database disclosures unavailable. Check the package; saved nutrition remains unchanged.';}}
+ finally{if($('quickPanel')===qcPanelEl&&qcState===state)button.disabled=false}
+}
+$('qcManualCheck').onclick=()=>{if(qcState.suspended){if($('barcode').value.trim()){ $('lookupstatus').textContent='Find the new barcode first, or clear it and review the manual label. Previous product data is not shown as the new barcode.';return}qcStateReset({origin:'manual',edited:true,message:'Review all manual values against the actual package.'})}qcRender(true,true)};
+$('qcScanAgain').onclick=()=>{qcAutoMode=true;$('scan').click();const panel=$('scanpanel');(panel.hidden?$('scanstatus'):panel).scrollIntoView?.({behavior:'smooth',block:'start'})};
+$('qcRefreshMeta').onclick=qcRefreshSavedMetadata;
+$('qcCompare').onclick=()=>{
+ if(qcState.loading||qcState.suspended)return;
+ const manual=$('manual');manual.open=true;
+ if(needsLabelConfirmation&&!$('labelConfirmed').checked){$('qcCompareStatus').textContent='Check the serving and each nutrition value against your package, confirm the label below, then use Add to Compare.';manual.scrollIntoView?.({behavior:'smooth',block:'start'});return}
+ $('calc').click();
+ if($('result').innerHTML.includes('id="addcompare"')&&$('addcompare'))$('addcompare').click();
+ else{$('qcCompareStatus').textContent='Complete the required label fields and resolve any errors before comparing.';manual.scrollIntoView?.({behavior:'smooth',block:'start'})}
+};
+
 $('kitchenProductBtn').onclick=()=>{if(!useNameInKitchen22($('name').value))$('kitchenProductStatus').textContent='Scan or find a product, or enter its name below, first.';};
 // OCR: conservative single-column US label parser. Never auto-confirms labels.
 function parseLabelText(text) {
@@ -587,7 +809,7 @@ ocrApply.onclick=()=>{
  $('manual').open=true;
  const details=$('micronutrients');if(details)details.open=true;
  $('result').replaceChildren();ocrCandidate=null;ocrApply.disabled=true;
- ocrStatus.textContent='Photo suggestions filled. Confirm them against the package before calculating.';
+ ocrStatus.textContent='Photo suggestions filled. Confirm them against the package before calculating.';qcEdited('photo');
 };
 
 const validProfile=p=>p&&typeof p.name==='string'&&['g','ml'].includes(p.basis)&&p.fields&&Number.isFinite(p.fields.base)&&p.fields.base>0&&['cal','protein','carbs','fat','sodium'].every(k=>Number.isFinite(p.fields[k])&&p.fields[k]>=0)&&optionalFields.every(k=>p.fields[k]==null||(Number.isFinite(p.fields[k])&&p.fields[k]>=0))&&typeof p.checkedOn==='string';
@@ -595,6 +817,7 @@ function rememberProfile(){
  if(!activeBarcode||$('barcode').value.trim()!==activeBarcode||!$('labelConfirmed').checked)return false;
  const fields=Object.fromEntries(profileFields.map(k=>[k,$(k).value.trim()===''?null:n(k)]));
  const record={name:$('name').value||'Food',basis:$('basis').value,fields,checkedOn:priorVerifiedDate||new Date().toISOString().slice(0,10)};
+ const meta=qcState.code===activeBarcode?qcState.meta:qcSavedMeta(verifiedProducts[activeBarcode]?.quickMeta,activeBarcode);if(meta)record.quickMeta=meta;
  if(!validProfile(record))return false;
  const next={...verifiedProducts,[activeBarcode]:record};
  if(!save('verified-products',next))return false;
@@ -614,11 +837,11 @@ function resetConfirmation(){needsLabelConfirmation=false;activeBarcode='';prior
 function requireConfirmation(note){needsLabelConfirmation=true;$('confirmPanel').hidden=false;$('labelConfirmed').checked=false;$('suggestionNote').textContent=note}
 let portionMultiplier=1;function syncPortion(){const base=n('base'),amount=n('amount');$('portiontext').textContent=base>0&&$('amount').value!==''?String(Math.round(amount/base*100)/100)+' serving(s) · '+amount+' '+$('basis').value:'Enter the serving size on your label.';}function pickPortion(mult){portionMultiplier=mult;$('amount').value=n('base')>0?n('base')*mult:'';syncPortion();$('result').replaceChildren()}$('halfportion').onclick=()=>pickPortion(.5);$('oneportion').onclick=()=>pickPortion(1);$('twoportion').onclick=()=>pickPortion(2);syncPortion();
 for(const id of ['name','basis',...profileFields]){
- $(id).oninput=()=>{if(id==='base'&&portionMultiplier!==null)pickPortion(portionMultiplier);else syncPortion();if(needsLabelConfirmation){$('labelConfirmed').checked=false;priorVerifiedDate=null;}$('result').replaceChildren()};
+ $(id).oninput=()=>{if(id==='base'&&portionMultiplier!==null)pickPortion(portionMultiplier);else syncPortion();if(needsLabelConfirmation){$('labelConfirmed').checked=false;priorVerifiedDate=null;}$('result').replaceChildren();qcEdited('manual')};
 }
 $('amount').oninput=()=>{portionMultiplier=null;syncPortion();$('result').replaceChildren()};
-$('labelConfirmed').onchange=()=>{priorVerifiedDate=null;if(!$('labelConfirmed').checked)$('result').replaceChildren()};$('barcode').oninput=()=>{invalidateOcr();activeBarcode='';priorVerifiedDate=null;$('labelConfirmed').checked=false;$('result').replaceChildren();};
-$('scan').onclick=startScan;$('stopscan').onclick=stopScan;$('lookup').onclick=async()=>{const code=$('barcode').value.trim(), status=$('lookupstatus'), button=$('lookup');if(!/^\d{8,14}$/.test(code)){status.textContent='Enter 8–14 barcode digits.';return}invalidateOcr();$('productcard').replaceChildren();$('result').replaceChildren();resetConfirmation();$('name').value='';portionMultiplier=1;for(const id of [...profileFields,'amount'])$(id).value='';$('manual').open=true;button.disabled=true;status.textContent='Looking up product…';activeBarcode=code;requireConfirmation('Enter and confirm the nutrition label before using or remembering this barcode.');syncPortion();const remembered=verifiedProducts[code];if(validProfile(remembered)){useProfile(remembered,code);button.disabled=false;return}if(!navigator.onLine){status.textContent='Offline: enter the package label manually or reconnect for lookup.';button.disabled=false;return}try{const response=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,brands,nutriments,ingredients_text,code,image_front_small_url,serving_size,serving_quantity,nutrition_data_per,product_quantity,serving_quantity_unit,product_quantity_unit,nutrition_data_prepared_per',{signal:AbortSignal.timeout(15000)});if(response.status===404){status.textContent='Product not found. Enter the label manually.';return}if(!response.ok)throw Error('HTTP '+response.status);const data=await response.json();if(data.status!==1||!data.product){status.textContent='Product not found. Enter the label manually.';return}if(!$('name')||$('lookupstatus')!==status||$('barcode').value.trim()!==code||activeBarcode!==code)return;const p=data.product, q=p.nutriments||{};$('name').value=[p.brands,p.product_name].filter(Boolean).join(' — ')||'Unknown product';const servingMatch=String(p.serving_size||'').match(/(?:^|[ (])(\d+(?:[.,]\d+)?)\s*(ml|g)(?:\b|$)/i);
+$('labelConfirmed').onchange=()=>{priorVerifiedDate=null;if(!$('labelConfirmed').checked)$('result').replaceChildren();qcRender()};$('barcode').oninput=()=>{invalidateOcr();activeBarcode='';priorVerifiedDate=null;$('labelConfirmed').checked=false;$('result').replaceChildren();qcStateReset({suspended:true});qcPanelEl.hidden=true;};
+$('scan').onclick=()=>{qcPanelEl.hidden=true;startScan()};$('stopscan').onclick=stopScan;$('lookup').onclick=async()=>{const code=$('barcode').value.trim(), status=$('lookupstatus'), button=$('lookup');if(!/^\d{8,14}$/.test(code)){status.textContent='Enter 8–14 barcode digits.';return}invalidateOcr();$('productcard').replaceChildren();$('result').replaceChildren();resetConfirmation();$('name').value='';portionMultiplier=1;for(const id of [...profileFields,'amount'])$(id).value='';$('manual').open=true;button.disabled=true;status.textContent='Looking up product…';activeBarcode=code;requireConfirmation('Enter and confirm the nutrition label before using or remembering this barcode.');syncPortion();qcStateReset({origin:'database',code,loading:true});qcRender(true);const remembered=verifiedProducts[code];if(validProfile(remembered)){useProfile(remembered,code);qcStateReset({origin:'saved',code,meta:qcSavedMeta(remembered.quickMeta,code)});const wasQuick=qcAutoMode;qcRender(true,wasQuick);qcAutoMode=false;button.disabled=false;if(wasQuick&&navigator.onLine)qcRefreshSavedMetadata();return}if(!navigator.onLine){status.textContent='Offline: enter the package label manually or reconnect for lookup.';button.disabled=false;qcLookupFailed(status.textContent);return}try{const response=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,brands,nutriments,ingredients_text,ingredients_text_en,allergens,allergens_tags,traces,traces_tags,last_modified_t,categories_tags,code,image_front_small_url,serving_size,serving_quantity,nutrition_data_per,product_quantity,serving_quantity_unit,product_quantity_unit,nutrition_data_prepared_per',{signal:AbortSignal.timeout(15000)});if(response.status===404){status.textContent='Product not found. Enter the label manually.';return}if(!response.ok)throw Error('HTTP '+response.status);const data=await response.json();if(data.status!==1||!data.product){status.textContent='Product not found. Enter the label manually.';return}if(!$('name')||$('lookupstatus')!==status||$('barcode').value.trim()!==code||activeBarcode!==code)return;const p=data.product, q=p.nutriments||{};$('name').value=[p.brands,p.product_name].filter(Boolean).join(' — ')||'Unknown product';const servingMatch=String(p.serving_size||'').match(/(?:^|[ (])(\d+(?:[.,]\d+)?)\s*(ml|g)(?:\b|$)/i);
 const serving=servingMatch?Number(servingMatch[1].replace(',','.')):0;
 const servingUnit=servingMatch?servingMatch[2].toLowerCase():'';
 const nutritionBasis=String(p.nutrition_data_per||'').toLowerCase().replace(/\s/g,'');
@@ -634,7 +857,7 @@ $('base').value=(automatic||suggested)?serving:'';
 $('amount').value=serving||'';syncPortion();
 const map={cal:['energy-kcal_100g',1],protein:['proteins_100g',1],carbs:['carbohydrates_100g',1],fat:['fat_100g',1],sodium:['sodium_100g',1000],sugar:['sugars_100g',1],added:['added-sugars_100g',1],sat:['saturated-fat_100g',1],trans:['trans-fat_100g',1],chol:['cholesterol_100g',1000],fiber:['fiber_100g',1],calcium:['calcium_100g',1000],iron:['iron_100g',1000],potassium:['potassium_100g',1000],vitd:['vitamin-d_100g',1000000]};
 let missing=[],basisWarnings=[];
-const usable=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))&&Number(v)>=0;
+const usable=v=>qcNumber(v)!==null;
 for(const [id,[key,mult]] of Object.entries(map)){
  const one=q[key.replace('_100g','_serving')], hundred=q[key];
  const scaled100=usable(hundred)&&serving>0?Number(hundred)*serving/100:null;
@@ -649,7 +872,7 @@ for(const [id,[key,mult]] of Object.entries(map)){
 $('result').textContent='';const card=$('productcard');const title=document.createElement('h3');title.textContent=$('name').value;card.append(title);if(p.image_front_small_url){try{const u=new URL(p.image_front_small_url);if(u.protocol==='https:'&&u.hostname==='images.openfoodfacts.org'){const img=document.createElement('img');img.src=u.href;img.alt='Product photograph from Open Food Facts';img.style.cssText='max-width:140px;max-height:160px;object-fit:contain';img.onerror=()=>img.remove();card.append(img)}}catch{}}const info=document.createElement('p');info.textContent='Package serving: '+(p.serving_size||'Not available')+'. Verify against your label.';card.append(info);const ingredients=document.createElement('details');const summary=document.createElement('summary');summary.textContent='View ingredients';ingredients.append(summary);const list=document.createElement('p');list.textContent=p.ingredients_text||'Ingredients unavailable';ingredients.append(list);card.append(ingredients);if(automatic)requireConfirmation('Check the database values against your package before calculating or remembering them. The database may contain stale or conflicting data.');else requireConfirmation(suggested?'These are provisional estimates from the database per-100 values, assuming the same measurement unit as the '+serving+' '+servingUnit+' label serving. Compare every value with the label and correct any missing or different numbers before ticking the box. Unknown optional nutrients can stay blank.':'The nutrition measurement and serving basis are not clear. Enter the reference amount, measurement unit and nutrition values from your package together.');
 if(basisWarnings.length){$('suggestionNote').textContent+=' Conflicting serving and per-100 values: '+basisWarnings.join(', ')+'. Verify those on the package or use a label photo.';}
 status.textContent=(automatic?'Found. Nutrition fields use the '+serving+' '+servingUnit+' package serving. Check against your label, then confirm to calculate and remember it.':suggested?'Found. Suggested nutrition values are ready below. They are not confirmed and cannot be used until you check your package label.':'Found. Enter the label values and check them before calculating.')+(missing.length?' Missing required fields: '+missing.join(', '):'');
-$('manual').open=true;if(automatic&&!missing.length){$('manual').open=true;}}catch(e){status.textContent='Lookup unavailable. Check internet connection or enter label manually.'}finally{button.disabled=false}};$('calc').onclick=()=>{if(needsLabelConfirmation&&!$('labelConfirmed').checked){$('result').textContent='Check the serving amount, unit and values against the label, then tick the confirmation box.';return}if(!valid(['base','amount','cal','protein','carbs','fat','sodium'],['base']))return $('result').textContent='Enter valid values and a positive reference amount.';if(optionalFields.some(k=>$(k).value.trim()!==''&&!valid([k])))return $('result').textContent='Check optional nutrient values; leave unknown values blank.';
+$('manual').open=true;if(automatic&&!missing.length){$('manual').open=true;}qcStateReset({origin:'database',code,meta:qcMetaFromProduct(p,code),ambiguous:!automatic,conflicts:basisWarnings});qcRender(true,qcAutoMode);qcAutoMode=false;}catch(e){status.textContent='Lookup unavailable. Check internet connection or enter label manually.'}finally{button.disabled=false;if($('quickPanel')===qcPanelEl&&qcState.loading&&qcState.code===code&&$('barcode').value.trim()===code)qcLookupFailed(status.textContent)}};$('calc').onclick=()=>{if(needsLabelConfirmation&&!$('labelConfirmed').checked){$('result').textContent='Check the serving amount, unit and values against the label, then tick the confirmation box.';return}if(!valid(['base','amount','cal','protein','carbs','fat','sodium'],['base']))return $('result').textContent='Enter valid values and a positive reference amount.';if(optionalFields.some(k=>$(k).value.trim()!==''&&!valid([k])))return $('result').textContent='Check optional nutrient values; leave unknown values blank.';
 if($('sugar').value!==''&&$('added').value!==''&&n('added')>n('sugar'))return $('result').textContent='Added sugars are included in total sugars and cannot exceed the total. Check the label.';
 if(['sat','trans'].some(k=>$(k).value!==''&&n(k)>n('fat')))return $('result').textContent='Saturated and trans fat are included in total fat. Check your label.';
 if($('fiber').value!==''&&n('fiber')>n('carbs'))return $('result').textContent='Dietary fiber is included in total carbohydrate. Check your label.';
@@ -665,7 +888,7 @@ $('addkitchen').onclick=()=>useNameInKitchen22(f.name);
 $('savefood').onclick=()=>{const foodSaved=save('foods',[...foods,f]);if(foodSaved)foods.push(f);const profileSaved=rememberProfile();$('savefood').disabled=foodSaved;$('savefood').textContent=profileSaved?'Saved food and verified label':foodSaved?'Saved food':'Try again'};
 $('addcompare').onclick=()=>{
  const code=activeBarcode&&$('barcode').value.trim()===activeBarcode?activeBarcode:'';
- const x={code,name:f.name,unit:$('basis').value,base:n('base'),fields:Object.fromEntries(profileFields.filter(k=>k!=='base').map(k=>[k,$(k).value.trim()===''?null:n(k)])),checked:verified,price:null,pack:null,packUnit:$('basis').value};
+ const x={code,name:f.name,unit:$('basis').value,base:n('base'),fields:Object.fromEntries(profileFields.filter(k=>k!=='base').map(k=>[k,$(k).value.trim()===''?null:n(k)])),checked:verified,...(verified&&qcState.meta?.categoryTag?{quickCategory:qcState.meta.categoryTag}:{}),price:null,pack:null,packUnit:$('basis').value};
  if(addComparison(x)){go('compare')}else $('addcmpstatus').textContent='Comparison is full or storage unavailable. Remove a product from Compare first.';
 };
 $('logmeal').onclick=()=>{const record={...f,date:todayKey(),values,amount:n('amount'),unit:$('basis').value};const next=[...mealLog,record];if(save('meal-log',next)){mealLog=next;$('logmeal').textContent='Logged for today';$('logmeal').disabled=true;}};
@@ -741,6 +964,7 @@ function startScan(){
 window.addEventListener('pagehide',stopScan);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopScan()}); let promptEvent=null;
 const installButton=$('install'), installHelp=$('installhelp');
+const qcHeaderButton=$('quickScan');if(qcHeaderButton)qcHeaderButton.onclick=qcLaunch;
 function showInstallHelp(text){installHelp.textContent=text;installHelp.hidden=false}
 function installed(){installButton.hidden=true;installButton.style.display='none';installHelp.hidden=true}
 if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)installed();

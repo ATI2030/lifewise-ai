@@ -505,7 +505,7 @@ const lwActualSavings=()=>savingsLog.map((r,i)=>({...r,i})).filter(r=>lwValidDat
 function renderHome22(){
  const w=currentWellness(),meals=dayMeals(),s=lwActualSavings().filter(r=>r.date===todayKey()),count=lwInventoryStock().length;
  const tiles=[['nutrition','Nutrition','Scan a food, check its label'],['compare','Compare','Find the better choice for you'],['savings','Savings','Track grocery savings'],['kitchen','Kitchen',count?count+' in-stock item'+(count===1?'':'s'):'Plan what you have'],['wellness','Wellness','Daily habits and check-ins'],['weight','Weight','My Weight Journey']];
- main.innerHTML=`<div id="lwHome" class="lw-dashboard lw-home"><section class="lw-home-hero"><span class="lw-kicker">Your everyday companion</span><h2>Live healthier.<br>Spend smarter.</h2><p class="lw-subtitle">Small choices today, better habits tomorrow.</p><div class="lw-actions"><button data-go="nutrition">Scan a product</button><button data-go="compare" class="soft">Compare products</button></div></section><section><div class="lw-row-head"><h3>Today</h3><small>${esc(lwDate(todayKey()))}</small></div><div class="lw-home-summary">${lwStat('Food entries logged',String(meals.length),meals.length?Math.round(sum(meals,'cal'))+' kcal logged':'Nothing logged yet')}${lwStat('Water',finite(w.water)?w.water+' fl oz':'—',finite(w.water)?'Logged today':'Not logged')}${lwStat('Activity',finite(w.activity)?w.activity+' min':'—',finite(w.steps)?w.steps+' steps':'Not logged')}${lwStat('Grocery savings',money(sum(s,'value')),'Actual savings recorded')}</div><div class="lw-actions"><button data-go="nutrition">Log food</button><button data-go="wellness" class="soft">Check in</button></div></section><div class="lw-row-head"><h3>Make today count</h3></div><div class="lw-dash-tiles">${tiles.map(([p,t,sub])=>`<button class="lw-tile" data-go="${p}">${lwSvg(p)}<strong>${esc(t)}</strong><small>${esc(sub)}</small></button>`).join('')}</div><section><h3>Food logged today</h3>${meals.map(m=>`<div class="item"><span>${esc(m.name)} · ${Math.round(m.cal)} kcal</span><button data-mealremove="${mealLog.indexOf(m)}">Remove</button></div>`).join('')||'<p class="lw-empty">No food logged as eaten yet.</p>'}</section><section><h3>Saved foods</h3>${foods.map((f,i)=>`<div class="item"><span>${esc(f.name)} · ${f.cal.toFixed(0)} kcal</span><button data-foodremove="${i}">Remove</button></div>`).join('')||'<p class="lw-empty">No saved foods yet.</p>'}</section><p class="muted">Private prototype v2.3.5 · Label Camera • Optional Open Food Facts lookup • No medical advice</p></div>`;
+ main.innerHTML=`<div id="lwHome" class="lw-dashboard lw-home"><section class="lw-home-hero"><span class="lw-kicker">Your everyday companion</span><h2>Live healthier.<br>Spend smarter.</h2><p class="lw-subtitle">Small choices today, better habits tomorrow.</p><div class="lw-actions"><button data-go="nutrition">Scan a product</button><button data-go="compare" class="soft">Compare products</button></div></section><section><div class="lw-row-head"><h3>Today</h3><small>${esc(lwDate(todayKey()))}</small></div><div class="lw-home-summary">${lwStat('Food entries logged',String(meals.length),meals.length?Math.round(sum(meals,'cal'))+' kcal logged':'Nothing logged yet')}${lwStat('Water',finite(w.water)?w.water+' fl oz':'—',finite(w.water)?'Logged today':'Not logged')}${lwStat('Activity',finite(w.activity)?w.activity+' min':'—',finite(w.steps)?w.steps+' steps':'Not logged')}${lwStat('Grocery savings',money(sum(s,'value')),'Actual savings recorded')}</div><div class="lw-actions"><button data-go="nutrition">Log food</button><button data-go="wellness" class="soft">Check in</button></div></section><div class="lw-row-head"><h3>Make today count</h3></div><div class="lw-dash-tiles">${tiles.map(([p,t,sub])=>`<button class="lw-tile" data-go="${p}">${lwSvg(p)}<strong>${esc(t)}</strong><small>${esc(sub)}</small></button>`).join('')}</div><section><h3>Food logged today</h3>${meals.map(m=>`<div class="item"><span>${esc(m.name)} · ${Math.round(m.cal)} kcal</span><button data-mealremove="${mealLog.indexOf(m)}">Remove</button></div>`).join('')||'<p class="lw-empty">No food logged as eaten yet.</p>'}</section><section><h3>Saved foods</h3>${foods.map((f,i)=>`<div class="item"><span>${esc(f.name)} · ${f.cal.toFixed(0)} kcal</span><button data-foodremove="${i}">Remove</button></div>`).join('')||'<p class="lw-empty">No saved foods yet.</p>'}</section><p class="muted">Private prototype v2.3.6 · Compact Label Reader • Optional Open Food Facts lookup • No medical advice</p></div>`;
 }
 let kitchenFilter='All',kitchenDraft=null,kitchenEditIndex=null;
 const kitchenLocations=[['Freezer','Freezer'],['Refrigerator','Fridge'],['Pantry','Pantry']];
@@ -711,10 +711,11 @@ function qcLaunch(){go('nutrition');qcAutoMode=true;const scan=$('scan');scan.cl
 
 function go(p){stopScan();qcAutoMode=false;page=p;render();window.scrollTo(0,0)}const navIcons={home:'<path d="M3 10.7 12 3l9 7.7M5 10v10h5v-6h4v6h5V10"/>',nutrition:'<path d="M12 8c-3-4-8-2-8 3 0 5 3 10 7 9l1-1 1 1c4 1 7-4 7-9 0-5-5-7-8-3Zm0 0c0-4 2-6 5-6"/>',compare:'<path d="M3 7h16m-5-5 5 5-5 5m7 5H5m5-5-5 5 5 5"/>',savings:'<path d="M12 2v20M17 6H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H7"/>',kitchen:'<path d="M4 4h16v16H4zm0 7h16M8 7h2m4 7h3M8 14h2"/>',wellness:'<path d="M20 5a5 5 0 0 0-8 2 5 5 0 0 0-8-2c-4 4 0 8 8 15 8-7 12-11 8-15Z"/>',weight:'<path d="M5 21h14l1-15a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2l1 15ZM8 10a4 4 0 0 1 8 0m-4 0 2-3"/>',};const navTitles={home:'Home',nutrition:'Nutrition',compare:'Compare',savings:'Savings',kitchen:'Kitchen',wellness:'Wellness',weight:'Weight'};function navButton(p){return `<button data-go="${p}" class="${p===page?'active':''}" ${p===page?'aria-current="page"':''}><svg class="navicon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${navIcons[p]}</svg><span class="navtitle">${navTitles[p]}</span></button>`;}function render(){const now=todayKey();if(now!==day){day=now;habits=read('habits-'+day,[false,false,false,false])} $('nav').innerHTML=tabs.map(([p])=>navButton(p)).join('');if(page==='home')renderHome22(); if(page==='nutrition'){main.innerHTML=`<div id="lwNutrition" class="lw-dashboard lw-nutrition">${lwHead('Food & Nutrition','Know what you eat.','Scan a barcode or enter the label to see what is in your food.')}<section><div class="compact"><span><b>${comparisons.length}/4</b> comparison products</span><button data-go="compare" class="soft">View comparison</button></div></section><section class="lw-scan-hero"><div class="lw-scan-head">${lwSvg('nutrition')}<div><h3>Find a food by barcode</h3><p class="muted">Start with your camera or enter the barcode manually.</p></div></div><button id="scan" class="wide">Scan barcode with camera</button><button id="ocrStart" class="wide soft" type="button">📷 Scan nutrition label</button><p class="muted">Take a photo of the printed Nutrition Facts panel to check database values or read a new food.</p><label for="barcode">Barcode numbers</label><input id="barcode" inputmode="numeric" maxlength="14" placeholder="Enter the numbers below the barcode"><button id="lookup" class="wide">Find product</button><div id="scanpanel" hidden><video id="scanvideo" playsinline muted style="width:100%;max-height:340px;background:#173e31;border-radius:12px;margin-top:12px"></video><button id="stopscan" class="wide">Stop camera</button></div><p id="scanstatus" class="muted" aria-live="polite"></p><div id="productcard"></div><p id="lookupstatus" aria-live="polite" class="muted"></p><button id="kitchenProductBtn" class="wide soft" type="button">Use product in Kitchen</button><p id="kitchenProductStatus" class="muted" role="status"></p><p class="muted">Data: <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener">Open Food Facts</a> (ODbL). Internet required. Check the package label; data may be missing or outdated. Only the barcode is sent for lookup.</p></section><section id="quickPanel" class="quick-check" hidden aria-label="Quick Food Check results"><div class="qc-brand"><span class="qc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><small>LifeWise AI · Label insights</small><h3>Quick Food Check</h3></div></div><button id="qcLabelPhoto" class="wide" type="button">📷 Scan nutrition label</button><button id="qcEditLabel" class="wide soft" type="button">✎ Edit label / confirm values</button><p class="qc-edit-hint">Tap a nutrient tile to edit that value directly from your package label.</p><div id="qcContent" aria-live="polite"></div><div class="lw-actions"><button id="qcCompare" type="button">Review label to compare</button><button id="qcScanAgain" type="button" class="soft">Scan another food</button></div><p id="qcCompareStatus" class="muted" role="status"></p><button id="qcRefreshMeta" class="wide soft" type="button" hidden>Refresh database disclosures</button><p id="qcMetaStatus" class="muted" role="status"></p></section><section><details id="manual" open><summary>Edit nutrition and portion</summary><div class="nutri-group" style="margin:14px 0">
 <h3>Scan nutrition label <small>(beta)</small></h3>
-<p class="muted">Fill the camera frame with the entire single-column Nutrition Facts panel, from serving size through vitamins. Hold straight, avoid glare and shadows, or crop an existing photo to the label first. Everything is read on this device; photos are not uploaded or saved by LifeWise.</p>
+<p class="muted">Fill the camera frame with the entire Nutrition Facts panel, from serving size through vitamins. Hold straight, avoid glare and shadows, or crop an existing photo to the label first. Everything is read on this device; photos are not uploaded or saved by LifeWise.</p>
 <div class="lw-actions"><button id="ocrCamera" type="button">Take label photo</button><button id="ocrGallery" class="soft" type="button">Choose existing photo</button></div>
 <input id="ocrFile" type="file" accept="image/*" capture="environment" hidden aria-label="Take nutrition label photo"><input id="ocrGalleryFile" type="file" accept="image/*" hidden aria-label="Choose nutrition label photo">
 <p id="ocrStatus" class="muted" role="status"></p>
+<div id="ocrCropPanel" hidden><p><b>Crop the label and retry</b>: drag from one corner of the white Nutrition Facts panel to the opposite corner, including the serving size, calories and all nutrient rows. Keep the entire panel inside the box.</p><canvas id="ocrCropCanvas" aria-label="Crop around the entire nutrition label" style="width:100%;height:auto;touch-action:none;border:1px solid #cbd8ce;border-radius:10px;background:#111"></canvas><p id="ocrCropStatus" class="muted"></p><div class="lw-actions"><button id="ocrCropRead" type="button" disabled>Read selected label</button><button id="ocrCropReset" type="button" class="soft">Reset crop</button></div></div>
 <div id="ocrReview" hidden>
 <h4>Review the label reading</h4><p id="ocrSummary"></p><div id="ocrPreview" class="ocr-review-grid"></div>
 <details><summary>See recognized label text</summary><pre id="ocrRaw" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>
@@ -887,6 +888,62 @@ function parseLabelText(text) {
  if((fields.sat??0)>(fields.fat??Infinity)||(fields.trans??0)>(fields.fat??Infinity)||(fields.fiber??0)>(fields.carbs??Infinity)||((fields.added??0)>(fields.sugar??Infinity)))return fail('Some sub-nutrients exceed their totals. Try a clearer photo.');
  return {ok:true,fields,unit,unread,reason:''};
 }
+// Compact Nutrition Facts labels: spatial heading/serving/calorie parsing, then named nutrient rows.
+// Only use OCR tokens on a single amount-per-serving basis; never convert uncertain glyphs or %DV into amounts.
+function parseCompactLabel(data){
+ const fail=reason=>({ok:false,reason,fields:{},unit:'',unread:[]});
+ const lines=[];for(const b of data?.blocks||[])for(const p of b.paragraphs||[])for(const l of p.lines||[])if(l.bbox&&Array.isArray(l.words))lines.push(l);
+ if(!lines.length)return fail('Cannot locate compact label rows.');
+ const norm=s=>String(s||'').replace(/\s+/g,' ').trim();
+ const words=lines.flatMap(l=>l.words||[]).filter(w=>w.bbox&&norm(w.text));
+ const good=w=>typeof w.confidence!=='number'||w.confidence>=65;
+ const exact=(w,s)=>norm(w.text).toLowerCase()===s;
+ const nh=words.filter(w=>exact(w,'nutrition')&&good(w)),fh=words.filter(w=>exact(w,'facts')&&good(w));
+ if(nh.length!==1||fh.length!==1)return fail('Could not locate a single Nutrition Facts heading.');
+ const n=nh[0].bbox,f=fh[0].bbox,hh=Math.max(n.y1-n.y0,f.y1-f.y0),headingAligned=Math.abs(n.x0-f.x0)<Math.max(25,hh)&&f.y0>=n.y0&&f.y0-n.y1<Math.max(30,hh);
+ if(!headingAligned)return fail('Compact heading is not clearly aligned. Crop the whole label and retry.');
+ const all=norm(data.text),rowText=lines.map(l=>norm(l.text));
+ if(/\bas\s+(?:prepared|packaged)\b|\bwith\s+milk\b|\bper\s+(?:100\s*(?:g|ml)|package)\b/i.test(all))return fail('Multiple measurement bases may be present. Enter the label manually.');
+ // A left header/serving column must be separate from the nutrient groups.
+ const total=lines.filter(l=>/\btotal\s*fat\b/i.test(l.text));if(total.length!==1)return fail('Compact nutrient columns are not clear.');
+ const starts=total[0].words.filter(w=>/^total$/i.test(norm(w.text)));if(starts.length!==1)return fail('Cannot locate the total-fat column.');
+ const leftLimit=starts[0].bbox.x0-2;
+ if(leftLimit<=Math.max(n.x1,f.x1))return fail('Heading and nutrient groups overlap.');
+ const left=lines.map(l=>({y:l.bbox.y0,words:l.words.filter(w=>w.bbox.x1<=leftLimit&&good(w))})).filter(l=>l.words.length).sort((a,b)=>a.y-b.y).map(l=>norm(l.words.map(w=>w.text).join(' '))).filter(Boolean);
+ const leftText=left.join(' '),serving=leftText.match(/\bserving\s+size\b([\s\S]*?)(?=\bcalories\b|$)/i);if(!serving)return fail('Serving size in the compact label could not be found.');
+ const sizes=[...serving[1].matchAll(/(?:^|[ (])(\d+(?:\.\d+)?)\s*(g|ml)\b/gi)];if(sizes.length!==1||!(Number(sizes[0][1])>0))return fail('Serving size or unit is unclear.');
+ if((all.match(/\bper\s+container\b/gi)||[]).length>1||(/\bper\s+container\b/i.test(all)&&!/\b\d+(?:\.\d+)?\s+servings?\s+per\s+container\b/i.test(leftText)))return fail('Possible per-container amount column. Enter manually.');
+ const fields={base:Number(sizes[0][1])},unit=sizes[0][2].toLowerCase();
+ const calLines=left.map((v,i)=>({v,i})).filter(x=>/^calories\b/i.test(x.v));
+ if(calLines.length!==1)return fail('Calories heading is unclear.');
+ const cl=calLines[0],after=left.slice(cl.i+1,cl.i+3).join(' '),cm=(cl.v+' '+after).match(/^calories\s*(?:per\s+serving\s*)?(\d+(?:\.\d+)?)\s*(?:kcal)?(?:\s|$)/i);
+ if(cm)fields.cal=Number(cm[1]);
+ // Match row names by bounds within each OCR line. Allow compact abbreviations, but only amounts with explicit units.
+ const specs=[['fat','Total fat','total\\s*fat','g'],['sat','Saturated fat','(?:sat\\.?|saturated)\\s*fat','g'],['trans','Trans fat','trans\\s*fat','g'],['chol','Cholesterol','cholesterol','mg'],['sodium','Sodium','sodium','mg'],['carbs','Total carbohydrate','total\\s*carb(?:ohydrates?)?\\.?','g'],['fiber','Dietary fiber','dietary\\s*fib(?:er|re)','g'],['sugar','Total sugars','total\\s*sugars?','g'],['protein','Protein','protein','g'],['vitd','Vitamin D','vitamin\\s*d','(?:mcg|[µμ]g)'],['calcium','Calcium','calcium','mg'],['iron','Iron','iron','mg'],['potassium','Potassium','potassium','mg']];
+ const aliases=specs.map(x=>x[2]).concat(['(?:incl\\.?|includes)\\s*[^%*«+]{0,24}?added\\s*sugars?','added\\s*sugars?']);
+ const anchor=new RegExp('\\b(?:'+aliases.join('|')+')','gi'),seen=new Map();
+ for(const l of lines){
+  // Reject unclear number words rather than coercing O->0 or 9->g. A row with low confidence is unread.
+  const line=norm(l.text),matches=[...line.matchAll(anchor)];if(!matches.length)continue;
+  for(let i=0;i<matches.length;i++){
+   const part=line.slice(matches[i].index,i+1<matches.length?matches[i+1].index:line.length).replace(/\s*[•*«+]+\s*$/,'').trim();
+   let k=null,capture=null;
+   if(/^(?:incl\.?|includes)\s*.*added\s*sugars?/i.test(part)){k='added';capture=part.match(/^(?:incl\.?|includes)\s*(\d+(?:\.\d+)?)\s*g\s*added\s*sugars?(?:\s+\d+\s*%)?$/i);}
+   else if(/^added\s*sugars?/i.test(part)){k='added';capture=part.match(/^added\s*sugars?\s*(\d+(?:\.\d+)?)\s*g(?:\s+\d+\s*%)?$/i);}
+   else{const spec=specs.find(x=>new RegExp('^'+x[2],'i').test(part));if(spec){k=spec[0];capture=part.match(new RegExp('^'+spec[2]+'\\s*:?\\s*(\\d+(?:\\.\\d+)?)\\s*'+spec[3]+'(?:\\s+\\d+\\s*%)?$','i'));}}
+   if(!k)continue;
+   if(seen.has(k))return fail('Repeated '+k+' rows, possibly multiple serving bases. Enter manually.');seen.set(k,true);
+   const explicit=[...part.matchAll(/\d+(?:\.\d+)?\s*(?:mcg|mg|[µμ]g|g)\b/gi)];if(explicit.length>1)return fail('Multiple amounts on a compact nutrient row. Enter manually.');
+   const low=(typeof l.confidence==='number'&&l.confidence<65)||l.words.some(w=>/\d/.test(w.text||'')&&!good(w));
+   if(capture&&!low&&Number.isFinite(Number(capture[1])))fields[k]=Number(capture[1]);
+  }
+ }
+ if(!['cal','fat','sodium','carbs','protein'].some(k=>Object.hasOwn(fields,k)))return fail('No reliable compact-label amounts were found.');
+ if((fields.sat??0)>(fields.fat??Infinity)||(fields.trans??0)>(fields.fat??Infinity)||(fields.fiber??0)>(fields.carbs??Infinity)||(fields.added??0)>(fields.sugar??Infinity))return fail('Read amounts exceed their listed totals. Retry the label photo.');
+ const names={...Object.fromEntries(specs.map(x=>[x[0],x[1]])),cal:'Calories',added:'Added sugars'};
+ return {ok:true,fields,unit,unread:Object.keys(names).filter(k=>!Object.hasOwn(fields,k)).map(k=>names[k]),reason:'',compact:true};
+}
+
 const ocrFile=$('ocrFile'),ocrGalleryFile=$('ocrGalleryFile'),ocrStatus=$('ocrStatus'),ocrReview=$('ocrReview'),ocrApply=$('ocrApply'),ocrConfirm=$('ocrConfirmed'),ocrSave=$('ocrConfirmSave');
 const ocrUnits={cal:'kcal',sodium:'mg',chol:'mg',calcium:'mg',iron:'mg',potassium:'mg',vitd:'mcg'};
 const ocrNames={base:'Serving size',cal:'Calories',fat:'Total fat',sat:'Saturated fat',trans:'Trans fat',chol:'Cholesterol',sodium:'Sodium',carbs:'Total carbohydrate',fiber:'Dietary fiber',sugar:'Total sugars',added:'Added sugars',protein:'Protein',vitd:'Vitamin D',calcium:'Calcium',iron:'Iron',potassium:'Potassium'};
@@ -898,9 +955,9 @@ function ocrReadData(data){
  for(const b of data?.blocks||[])for(const p of b.paragraphs||[])for(const line of p.lines||[]){
    if((typeof line.confidence==='number'&&line.confidence<65)||(line.words||[]).some(w=>/\d/.test(w.text||'')&&typeof w.confidence==='number'&&w.confidence<65))low.add(norm(line.text));
  }
- let parsed=parseLabelText(raw);
+ let parsed=parseLabelText(raw);if(!parsed.ok){const compact=parseCompactLabel(data);if(compact.ok)parsed=compact;}
  // Whole original text must still pass structural/ambiguity checks; filtering never makes a two-column label acceptable.
- if(parsed.ok&&low.size){const cleaned=raw.split('\n').filter(l=>!low.has(norm(l))).join('\n');parsed=parseLabelText(cleaned);}
+ if(parsed.ok&&!parsed.compact&&low.size){const cleaned=raw.split('\n').filter(l=>!low.has(norm(l))).join('\n');parsed=parseLabelText(cleaned);}
  return {...parsed,lowCount:low.size,lowOverall:typeof data?.confidence==='number'&&data.confidence<65};
 }
 function ocrPreviewMarkup(parsed){
@@ -920,9 +977,9 @@ function ocrPreviewMarkup(parsed){
  }
  return {html:rows.join(''),changed,unread,hasPrior};
 }
-let ocrReading=0,ocrCandidate=null;
+let ocrReading=0,ocrCandidate=null,ocrBitmap=null,ocrSelection=null,ocrDrag=null;
 const ocrSignature=()=>JSON.stringify([activeBarcode,$('barcode').value,$('name').value,$('basis').value,...profileFields.map(k=>$(k).value)]);
-function invalidateOcr(){ocrReading++;ocrCandidate=null;ocrApply.disabled=true;ocrSave.disabled=true;ocrConfirm.checked=false;$('ocrConfirmPanel').hidden=true;ocrReview.hidden=true;ocrStatus.textContent='';ocrFile.value='';ocrGalleryFile.value='';}
+function invalidateOcr(){clearOcrCrop();ocrReading++;ocrCandidate=null;ocrApply.disabled=true;ocrSave.disabled=true;ocrConfirm.checked=false;$('ocrConfirmPanel').hidden=true;ocrReview.hidden=true;ocrStatus.textContent='';ocrFile.value='';ocrGalleryFile.value='';}
 function loadLocalOcr(){
  if(window.Tesseract?.createWorker)return Promise.resolve(window.Tesseract);
  return new Promise((resolve,reject)=>{
@@ -939,8 +996,20 @@ function ocrChoose(input){
 $('ocrStart').onclick=() => ocrChoose(ocrFile);$('qcLabelPhoto').onclick=()=>ocrChoose(ocrFile);$('ocrCamera').onclick=()=>ocrChoose(ocrFile);$('ocrGallery').onclick=()=>ocrChoose(ocrGalleryFile);
 ocrFile.onclick=ocrGalleryFile.onclick=()=>stopScan();
 ocrFile.onchange=()=>ocrReadFile(ocrFile);ocrGalleryFile.onchange=()=>ocrReadFile(ocrGalleryFile);
+function clearOcrCrop(){if(ocrBitmap?.close)ocrBitmap.close();ocrBitmap=null;ocrSelection=null;ocrDrag=null;const panel=$('ocrCropPanel');if(panel)panel.hidden=true;}
+function paintOcrCrop(){const c=$('ocrCropCanvas');if(!ocrBitmap||!c?.getContext)return;const ctx=c.getContext('2d');if(!ctx)return;ctx.drawImage(ocrBitmap,0,0,c.width,c.height);if(ocrSelection){const r=ocrSelection;ctx.strokeStyle='#00ec75';ctx.lineWidth=4;ctx.strokeRect(r.x,r.y,r.w,r.h);}}
+async function prepareOcrCrop(file,live){
+ if(typeof createImageBitmap!=='function')return;try{const b=await createImageBitmap(file);if(!live()){b.close?.();return;}clearOcrCrop();ocrBitmap=b;const c=$('ocrCropCanvas'),ratio=Math.min(1,800/Math.max(b.width,b.height));c.width=Math.max(1,Math.round(b.width*ratio));c.height=Math.max(1,Math.round(b.height*ratio));paintOcrCrop();$('ocrCropPanel').hidden=false;$('ocrCropRead').disabled=true;$('ocrCropStatus').textContent='Draw a box around the complete Nutrition Facts panel.';}catch{}
+}
+const cropCanvas=$('ocrCropCanvas');
+function cropPoint(e){const rect=cropCanvas.getBoundingClientRect();return {x:Math.max(0,Math.min(cropCanvas.width,(e.clientX-rect.left)*cropCanvas.width/rect.width)),y:Math.max(0,Math.min(cropCanvas.height,(e.clientY-rect.top)*cropCanvas.height/rect.height))};}
+function cropMove(e){if(!ocrDrag)return;const p=cropPoint(e);ocrSelection={x:Math.min(p.x,ocrDrag.x),y:Math.min(p.y,ocrDrag.y),w:Math.abs(p.x-ocrDrag.x),h:Math.abs(p.y-ocrDrag.y)};paintOcrCrop();$('ocrCropRead').disabled=ocrSelection.w<15||ocrSelection.h<15;}
+if(cropCanvas){cropCanvas.onpointerdown=e=>{if(!ocrBitmap)return;ocrDrag=cropPoint(e);ocrSelection=null;cropCanvas.setPointerCapture?.(e.pointerId);};cropCanvas.onpointermove=cropMove;cropCanvas.onpointerup=e=>{cropMove(e);ocrDrag=null;cropCanvas.releasePointerCapture?.(e.pointerId)};cropCanvas.onpointercancel=()=>{ocrDrag=null};}
+$('ocrCropReset').onclick=()=>{ocrSelection=null;paintOcrCrop();$('ocrCropRead').disabled=true;};
+$('ocrCropRead').onclick=async()=>{if(!ocrBitmap||!ocrSelection)return;const job=ocrReading,signature=ocrSignature(),c=document.createElement('canvas'),r=ocrSelection,b=ocrBitmap,rx=b.width/cropCanvas.width,ry=b.height/cropCanvas.height,w=r.w*rx,h=r.h*ry;const scale=Math.min(1800/Math.max(w,h),Math.max(1,1100/w));c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));const ctx=c.getContext('2d');if(!ctx)return;ctx.imageSmoothingQuality='high';ctx.filter='grayscale(1) contrast(1.35)';ctx.drawImage(b,r.x*rx,r.y*ry,w,h,0,0,c.width,c.height);const image=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(job!==ocrReading||signature!==ocrSignature()||!image)return;await ocrReadImage(image,true);};
 async function ocrReadFile(input){
- const file=input.files?.[0];if(!file)return;
+ const file=input.files?.[0];if(!file)return;clearOcrCrop();await ocrReadImage(file,false);}
+async function ocrReadImage(file,cropped){
  const job=++ocrReading,signature=ocrSignature();
  const live=()=>$('ocrFile')===ocrFile&&job===ocrReading&&signature===ocrSignature();
  ocrCandidate=null;ocrReview.hidden=true;ocrApply.disabled=true;ocrSave.disabled=true;ocrConfirm.checked=false;$('ocrConfirmPanel').hidden=true;
@@ -954,8 +1023,10 @@ async function ocrReadFile(input){
      const root=new URL('./',location.href).href;
      worker=await T.createWorker('eng',1,{workerPath:root+'worker.min.js',corePath:root+'tesseract-core-lstm.js',langPath:root,workerBlobURL:false,gzip:true,cacheMethod:'none',logger:m=>{if(!expired&&live()&&m.status==='recognizing text')ocrStatus.textContent='Reading label… '+Math.round((m.progress||0)*100)+'%';}});
      if(expired||!live()){await worker.terminate();worker=null;throw Error('Stale reading')}
-     await worker.setParameters({tessedit_pageseg_mode:'6'});
+     await worker.setParameters({tessedit_pageseg_mode:cropped?'11':'6'});
      const data=await worker.recognize(file,{}, {blocks:true,text:true});
+     const first=ocrReadData(data.data);
+     if(!first.ok&&!cropped&&data.data?.blocks?.length&&live()&&!expired){await worker.setParameters({tessedit_pageseg_mode:'11'});const second=await worker.recognize(file,{}, {blocks:true,text:true});if(ocrReadData(second.data).ok)return second.data;}
      return data.data;
    })();
    const data=await Promise.race([operation,new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;reject(Error('Reading timed out'));},90000)})]);
@@ -963,12 +1034,12 @@ async function ocrReadFile(input){
    const parsed=ocrReadData(data);
    $('ocrRaw').textContent=String(data.text||'');
    ocrReview.hidden=false;
-   if(!parsed.ok){$('ocrSummary').textContent=parsed.reason; $('ocrPreview').textContent='No fields changed.';ocrStatus.textContent='Photo reading needs another try.';return;}
+   if(!parsed.ok){$('ocrSummary').textContent=parsed.reason; $('ocrPreview').textContent='No fields changed.';ocrStatus.textContent='Photo reading needs another try. Crop the full label or take a closer photo.';if(!cropped)await prepareOcrCrop(file,live);else $('ocrCropPanel').scrollIntoView?.({behavior:'smooth',block:'start'});return;}
    const review=ocrPreviewMarkup(parsed),missingRequired=ocrRequired.filter(k=>!Object.hasOwn(parsed.fields,k));
    $('ocrPreview').innerHTML=review.html;
    $('ocrSummary').textContent=review.changed+' different amount(s), '+review.unread+' unread. '+(parsed.lowCount?'Unclear OCR lines were excluded. ':'')+(parsed.lowOverall?'Photo quality looks uncertain; edit the proposed values or retry. ':'')+(missingRequired.length?'Required amounts missing: '+missingRequired.map(k=>ocrNames[k]).join(', ')+'. Edit them before confirmation. ':'Check all proposed numbers on the actual package. ')+(review.hasPrior?'Your saved record is unchanged until you confirm and remember the replacement.':'');
-   ocrStatus.textContent='Photo read. Review the highlighted differences below. Nothing has changed.';
-   ocrCandidate={parsed,signature};ocrApply.disabled=false;
+   ocrStatus.textContent=(parsed.compact?'Compact label read. ':'Photo read. ')+'Review the highlighted differences below. Nothing has changed.';
+   ocrCandidate={parsed,signature};ocrApply.disabled=false;if(!cropped&&missingRequired.length)await prepareOcrCrop(file,live);if(!live())return;
    $('ocrConfirmPanel').hidden=!!(missingRequired.length||parsed.lowOverall);
    ocrSave.textContent=activeBarcode&&activeBarcode===$('barcode').value.trim()?'Confirm & remember label':'Confirm label amounts';
    ocrReview.scrollIntoView?.({behavior:'smooth',block:'start'});
@@ -992,7 +1063,7 @@ function applyOcrCandidate(confirmAndSave){
  requireConfirmation('Photo recognition is an estimate. Check the serving size, units and every displayed nutrient against the package; fill or correct anything the photo missed. Then tick the box.');
  $('manual').open=true;
  const details=$('micronutrients');if(details)details.open=true;
- $('result').replaceChildren();ocrCandidate=null;ocrApply.disabled=true;ocrSave.disabled=true;ocrConfirm.checked=false;$('ocrConfirmPanel').hidden=true;ocrReview.hidden=true;
+ $('result').replaceChildren();clearOcrCrop();ocrCandidate=null;ocrApply.disabled=true;ocrSave.disabled=true;ocrConfirm.checked=false;$('ocrConfirmPanel').hidden=true;ocrReview.hidden=true;
  qcState.conflicts=[];qcState.ambiguous=false;qcState.message='';qcEdited('photo');
  if(confirmAndSave){
   $('labelConfirmed').checked=true;priorVerifiedDate=null;

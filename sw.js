@@ -1,4 +1,4 @@
-const VERSION='lifewise-shell-v2.3.2';
+const VERSION='lifewise-shell-v2.3.3';
 const SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
 const OCR=['./tesseract.min.js','./worker.min.js','./tesseract-core-lstm.js','./tesseract-core-lstm.wasm','./eng.traineddata.gz'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(VERSION).then(cache=>cache.addAll(SHELL))));

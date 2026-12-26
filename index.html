@@ -503,7 +503,7 @@ const lwActualSavings=()=>savingsLog.map((r,i)=>({...r,i})).filter(r=>lwValidDat
 function renderHome22(){
  const w=currentWellness(),meals=dayMeals(),s=lwActualSavings().filter(r=>r.date===todayKey()),count=lwInventoryStock().length;
  const tiles=[['nutrition','Nutrition','Scan a food, check its label'],['compare','Compare','Find the better choice for you'],['savings','Savings','Track grocery savings'],['kitchen','Kitchen',count?count+' in-stock item'+(count===1?'':'s'):'Plan what you have'],['wellness','Wellness','Daily habits and check-ins'],['weight','Weight','My Weight Journey']];
- main.innerHTML=`<div id="lwHome" class="lw-dashboard lw-home"><section class="lw-home-hero"><span class="lw-kicker">Your everyday companion</span><h2>Live healthier.<br>Spend smarter.</h2><p class="lw-subtitle">Small choices today, better habits tomorrow.</p><div class="lw-actions"><button data-go="nutrition">Scan a product</button><button data-go="compare" class="soft">Compare products</button></div></section><section><div class="lw-row-head"><h3>Today</h3><small>${esc(lwDate(todayKey()))}</small></div><div class="lw-home-summary">${lwStat('Food entries logged',String(meals.length),meals.length?Math.round(sum(meals,'cal'))+' kcal logged':'Nothing logged yet')}${lwStat('Water',finite(w.water)?w.water+' fl oz':'—',finite(w.water)?'Logged today':'Not logged')}${lwStat('Activity',finite(w.activity)?w.activity+' min':'—',finite(w.steps)?w.steps+' steps':'Not logged')}${lwStat('Grocery savings',money(sum(s,'value')),'Actual savings recorded')}</div><div class="lw-actions"><button data-go="nutrition">Log food</button><button data-go="wellness" class="soft">Check in</button></div></section><div class="lw-row-head"><h3>Make today count</h3></div><div class="lw-dash-tiles">${tiles.map(([p,t,sub])=>`<button class="lw-tile" data-go="${p}">${lwSvg(p)}<strong>${esc(t)}</strong><small>${esc(sub)}</small></button>`).join('')}</div><section><h3>Food logged today</h3>${meals.map(m=>`<div class="item"><span>${esc(m.name)} · ${Math.round(m.cal)} kcal</span><button data-mealremove="${mealLog.indexOf(m)}">Remove</button></div>`).join('')||'<p class="lw-empty">No food logged as eaten yet.</p>'}</section><section><h3>Saved foods</h3>${foods.map((f,i)=>`<div class="item"><span>${esc(f.name)} · ${f.cal.toFixed(0)} kcal</span><button data-foodremove="${i}">Remove</button></div>`).join('')||'<p class="lw-empty">No saved foods yet.</p>'}</section><p class="muted">Private prototype v2.3.2 · Nutrition Layout • Optional Open Food Facts lookup • No medical advice</p></div>`;
+ main.innerHTML=`<div id="lwHome" class="lw-dashboard lw-home"><section class="lw-home-hero"><span class="lw-kicker">Your everyday companion</span><h2>Live healthier.<br>Spend smarter.</h2><p class="lw-subtitle">Small choices today, better habits tomorrow.</p><div class="lw-actions"><button data-go="nutrition">Scan a product</button><button data-go="compare" class="soft">Compare products</button></div></section><section><div class="lw-row-head"><h3>Today</h3><small>${esc(lwDate(todayKey()))}</small></div><div class="lw-home-summary">${lwStat('Food entries logged',String(meals.length),meals.length?Math.round(sum(meals,'cal'))+' kcal logged':'Nothing logged yet')}${lwStat('Water',finite(w.water)?w.water+' fl oz':'—',finite(w.water)?'Logged today':'Not logged')}${lwStat('Activity',finite(w.activity)?w.activity+' min':'—',finite(w.steps)?w.steps+' steps':'Not logged')}${lwStat('Grocery savings',money(sum(s,'value')),'Actual savings recorded')}</div><div class="lw-actions"><button data-go="nutrition">Log food</button><button data-go="wellness" class="soft">Check in</button></div></section><div class="lw-row-head"><h3>Make today count</h3></div><div class="lw-dash-tiles">${tiles.map(([p,t,sub])=>`<button class="lw-tile" data-go="${p}">${lwSvg(p)}<strong>${esc(t)}</strong><small>${esc(sub)}</small></button>`).join('')}</div><section><h3>Food logged today</h3>${meals.map(m=>`<div class="item"><span>${esc(m.name)} · ${Math.round(m.cal)} kcal</span><button data-mealremove="${mealLog.indexOf(m)}">Remove</button></div>`).join('')||'<p class="lw-empty">No food logged as eaten yet.</p>'}</section><section><h3>Saved foods</h3>${foods.map((f,i)=>`<div class="item"><span>${esc(f.name)} · ${f.cal.toFixed(0)} kcal</span><button data-foodremove="${i}">Remove</button></div>`).join('')||'<p class="lw-empty">No saved foods yet.</p>'}</section><p class="muted">Private prototype v2.3.3 · Scanner Reliability • Optional Open Food Facts lookup • No medical advice</p></div>`;
 }
 let kitchenFilter='All',kitchenDraft=null,kitchenEditIndex=null;
 const kitchenLocations=[['Freezer','Freezer'],['Refrigerator','Fridge'],['Pantry','Pantry']];
@@ -703,6 +703,7 @@ function go(p){stopScan();qcAutoMode=false;page=p;render();window.scrollTo(0,0)}
 <p class="muted">Enter actual nutrition from your package label. Blank fields are not assumed to be zero.</p><label for="name">Food name</label><input id="name" value="" placeholder="Food name on the package"><div class="nutri-grid"><div><label for="basis">Label measurement unit</label><select id="basis"><option value="g">Grams (g)</option><option value="ml">Milliliters (mL)</option></select></div><div>${field('base','Serving size on label','')}</div></div><label for="amount">How much did you eat?</label><div class="portion-buttons"><button id="halfportion" type="button">½ serving</button><button id="oneportion" type="button">1 serving</button><button id="twoportion" type="button">2 servings</button></div><details id="portiondetail"><summary>Custom amount</summary>${field('amount','Amount consumed (same unit as label)','')}</details><p id="portiontext" class="muted">1 serving · change only if needed.</p><div class="nutri-grid"><div class="nutri-group">${field('cal','Calories per label serving','')}${field('protein','Protein (g)','')}${field('sodium','Sodium (mg)','')}</div><div class="nutri-group">${field('fat','Total fat (g)','')}<div class="subnutrient">${field('sat','Saturated fat (g, optional)','')}${field('trans','Trans fat (g, optional)','')}</div>${field('chol','Cholesterol (mg, optional)','')}</div><div class="nutri-group" style="grid-column:1/-1">${field('carbs','Total carbohydrate (g)','')}<div class="subnutrient">${field('fiber','Dietary fiber (g, optional)','')}${field('sugar','Total sugars (g, optional)','')}<div class="subnutrient">${field('added','Includes added sugars (g, optional)','')}</div></div></div></div><details id="micronutrients" style="margin-top:14px" open><summary>Vitamins &amp; minerals (optional)</summary><div class="nutri-grid"><div>${field('calcium','Calcium (mg)','')}</div><div>${field('iron','Iron (mg)','')}</div><div>${field('potassium','Potassium (mg)','')}</div><div>${field('vitd','Vitamin D (mcg)','')}</div></div></details><p class="muted">Blank optional nutrients mean not available, not zero. Match the units and serving on your package.</p><div id="confirmPanel" class="result" hidden><b>Check the suggested values against your label</b><p id="suggestionNote" class="muted"></p><label><input type="checkbox" id="labelConfirmed"> I checked the reference amount, unit and all entered nutrients against the package; I corrected any differences.</label></div><button id="qcManualCheck" class="wide soft" type="button">View Quick Food Check</button><button id="calc" class="wide">Calculate nutrition</button></details><div id="result" aria-live="polite"></div></section></div>` ;let needsLabelConfirmation=false,activeBarcode='',priorVerifiedDate=null;
 const optionalFields=['sugar','added','sat','trans','chol','fiber','calcium','iron','potassium','vitd'];
 const profileFields=['base','cal','protein','carbs','fat','sodium',...optionalFields];
+let lookupEpoch=0;
 // This section is scoped to a Nutrition render. Every scan uses the existing camera and lookup.
 const qcPanelEl=$('quickPanel');
 let qcState={origin:'manual',code:'',meta:null,conflicts:[],ambiguous:false,edited:false,loading:false,suspended:false,message:''};
@@ -954,8 +955,8 @@ for(const id of ['name','basis',...profileFields]){
  $(id).oninput=()=>{if(id==='base'&&portionMultiplier!==null)pickPortion(portionMultiplier);else syncPortion();if(needsLabelConfirmation){$('labelConfirmed').checked=false;priorVerifiedDate=null;}$('result').replaceChildren();qcEdited('manual')};
 }
 $('amount').oninput=()=>{portionMultiplier=null;syncPortion();$('result').replaceChildren()};
-$('labelConfirmed').onchange=()=>{priorVerifiedDate=null;if(!$('labelConfirmed').checked)$('result').replaceChildren();qcRender()};$('barcode').oninput=()=>{invalidateOcr();activeBarcode='';priorVerifiedDate=null;$('labelConfirmed').checked=false;$('result').replaceChildren();qcStateReset({suspended:true});qcPanelEl.hidden=true;};
-$('scan').onclick=()=>{qcPanelEl.hidden=true;startScan()};$('stopscan').onclick=stopScan;$('lookup').onclick=async()=>{const code=$('barcode').value.trim(), status=$('lookupstatus'), button=$('lookup');if(!/^\d{8,14}$/.test(code)){status.textContent='Enter 8–14 barcode digits.';return}invalidateOcr();$('productcard').replaceChildren();$('result').replaceChildren();resetConfirmation();$('name').value='';portionMultiplier=1;for(const id of [...profileFields,'amount'])$(id).value='';$('manual').open=true;button.disabled=true;status.textContent='Looking up product…';activeBarcode=code;requireConfirmation('Enter and confirm the nutrition label before using or remembering this barcode.');syncPortion();qcStateReset({origin:'database',code,loading:true});qcRender(true);const remembered=verifiedProducts[code];if(validProfile(remembered)){useProfile(remembered,code);qcStateReset({origin:'saved',code,meta:qcSavedMeta(remembered.quickMeta,code)});const wasQuick=qcAutoMode;qcRender(true,wasQuick);qcAutoMode=false;button.disabled=false;if(wasQuick&&navigator.onLine)qcRefreshSavedMetadata();return}if(!navigator.onLine){status.textContent='Offline: enter the package label manually or reconnect for lookup.';button.disabled=false;qcLookupFailed(status.textContent);return}try{const response=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,brands,nutriments,ingredients_text,ingredients_text_en,allergens,allergens_tags,traces,traces_tags,last_modified_t,categories_tags,code,image_front_small_url,serving_size,serving_quantity,nutrition_data_per,product_quantity,serving_quantity_unit,product_quantity_unit,nutrition_data_prepared_per',{signal:AbortSignal.timeout(15000)});if(response.status===404){status.textContent='Product not found. Enter the label manually.';return}if(!response.ok)throw Error('HTTP '+response.status);const data=await response.json();if(data.status!==1||!data.product){status.textContent='Product not found. Enter the label manually.';return}if(!$('name')||$('lookupstatus')!==status||$('barcode').value.trim()!==code||activeBarcode!==code)return;const p=data.product, q=p.nutriments||{};$('name').value=[p.brands,p.product_name].filter(Boolean).join(' — ')||'Unknown product';const servingMatch=String(p.serving_size||'').match(/(?:^|[ (])(\d+(?:[.,]\d+)?)\s*(ml|g)(?:\b|$)/i);
+$('labelConfirmed').onchange=()=>{priorVerifiedDate=null;if(!$('labelConfirmed').checked)$('result').replaceChildren();qcRender()};$('barcode').oninput=()=>{lookupEpoch++;$('lookup').disabled=false;invalidateOcr();activeBarcode='';priorVerifiedDate=null;$('labelConfirmed').checked=false;$('result').replaceChildren();qcStateReset({suspended:true});qcPanelEl.hidden=true;};
+$('scan').onclick=()=>{lookupEpoch++;if(qcState.loading){$('lookup').disabled=false;qcStateReset({suspended:true});$('lookupstatus').textContent='Scan in progress. You can also use Find product to retry manually.'}qcPanelEl.hidden=true;startScan()};$('stopscan').onclick=stopScan;$('lookup').onclick=async()=>{const code=$('barcode').value.trim(), status=$('lookupstatus'), button=$('lookup');if(!/^\d{8,14}$/.test(code)){status.textContent='Enter 8–14 barcode digits.';return}const request=++lookupEpoch,currentLookup=()=>lookupEpoch===request&&$('lookupstatus')===status&&$('barcode').value.trim()===code&&activeBarcode===code;invalidateOcr();$('productcard').replaceChildren();$('result').replaceChildren();resetConfirmation();$('name').value='';portionMultiplier=1;for(const id of [...profileFields,'amount'])$(id).value='';$('manual').open=true;button.disabled=true;status.textContent='Looking up product…';activeBarcode=code;requireConfirmation('Enter and confirm the nutrition label before using or remembering this barcode.');syncPortion();qcStateReset({origin:'database',code,loading:true});qcRender(true);const remembered=verifiedProducts[code];if(validProfile(remembered)){useProfile(remembered,code);qcStateReset({origin:'saved',code,meta:qcSavedMeta(remembered.quickMeta,code)});const wasQuick=qcAutoMode;qcRender(true,wasQuick);qcAutoMode=false;button.disabled=false;if(wasQuick&&navigator.onLine)qcRefreshSavedMetadata();return}if(!navigator.onLine){status.textContent='Offline: enter the package label manually or reconnect for lookup.';button.disabled=false;qcLookupFailed(status.textContent);return}try{const response=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,brands,nutriments,ingredients_text,ingredients_text_en,allergens,allergens_tags,traces,traces_tags,last_modified_t,categories_tags,code,image_front_small_url,serving_size,serving_quantity,nutrition_data_per,product_quantity,serving_quantity_unit,product_quantity_unit,nutrition_data_prepared_per',{signal:AbortSignal.timeout(15000)});if(!currentLookup())return;if(response.status===404){status.textContent='Product not found. Check the printed barcode and tap Scan again, or enter the label manually.';$('scan').textContent='Scan again';return}if(!response.ok)throw Error('HTTP '+response.status);const data=await response.json();if(!currentLookup())return;if(data.status!==1||!data.product){status.textContent='Product not found. Check the printed barcode and tap Scan again, or enter the label manually.';$('scan').textContent='Scan again';return}const p=data.product, q=p.nutriments||{};$('name').value=[p.brands,p.product_name].filter(Boolean).join(' — ')||'Unknown product';const servingMatch=String(p.serving_size||'').match(/(?:^|[ (])(\d+(?:[.,]\d+)?)\s*(ml|g)(?:\b|$)/i);
 const serving=servingMatch?Number(servingMatch[1].replace(',','.')):0;
 const servingUnit=servingMatch?servingMatch[2].toLowerCase():'';
 const nutritionBasis=String(p.nutrition_data_per||'').toLowerCase().replace(/\s/g,'');
@@ -986,7 +987,7 @@ for(const [id,[key,mult]] of Object.entries(map)){
 $('result').textContent='';const card=$('productcard');const title=document.createElement('h3');title.textContent=$('name').value;card.append(title);if(p.image_front_small_url){try{const u=new URL(p.image_front_small_url);if(u.protocol==='https:'&&u.hostname==='images.openfoodfacts.org'){const img=document.createElement('img');img.src=u.href;img.alt='Product photograph from Open Food Facts';img.style.cssText='max-width:140px;max-height:160px;object-fit:contain';img.onerror=()=>img.remove();card.append(img)}}catch{}}const info=document.createElement('p');info.textContent='Package serving: '+(p.serving_size||'Not available')+'. Verify against your label.';card.append(info);const ingredients=document.createElement('details');const summary=document.createElement('summary');summary.textContent='View ingredients';ingredients.append(summary);const list=document.createElement('p');list.textContent=p.ingredients_text||'Ingredients unavailable';ingredients.append(list);card.append(ingredients);if(automatic)requireConfirmation('Check the database values against your package before calculating or remembering them. The database may contain stale or conflicting data.');else requireConfirmation(suggested?'These are provisional estimates from the database per-100 values, assuming the same measurement unit as the '+serving+' '+servingUnit+' label serving. Compare every value with the label and correct any missing or different numbers before ticking the box. Unknown optional nutrients can stay blank.':'The nutrition measurement and serving basis are not clear. Enter the reference amount, measurement unit and nutrition values from your package together.');
 if(basisWarnings.length){$('suggestionNote').textContent+=' Conflicting serving and per-100 values: '+basisWarnings.join(', ')+'. Verify those on the package or use a label photo.';}
 status.textContent=(automatic?'Found. Nutrition fields use the '+serving+' '+servingUnit+' package serving. Check against your label, then confirm to calculate and remember it.':suggested?'Found. Suggested nutrition values are ready below. They are not confirmed and cannot be used until you check your package label.':'Found. Enter the label values and check them before calculating.')+(missing.length?' Missing required fields: '+missing.join(', '):'');
-$('manual').open=true;if(automatic&&!missing.length){$('manual').open=true;}qcStateReset({origin:'database',code,meta:qcMetaFromProduct(p,code),ambiguous:!automatic,conflicts:basisWarnings});qcRender(true,qcAutoMode);qcAutoMode=false;}catch(e){status.textContent='Lookup unavailable. Check internet connection or enter label manually.'}finally{button.disabled=false;if($('quickPanel')===qcPanelEl&&qcState.loading&&qcState.code===code&&$('barcode').value.trim()===code)qcLookupFailed(status.textContent)}};$('calc').onclick=()=>{if(needsLabelConfirmation&&!$('labelConfirmed').checked){$('result').textContent='Check the serving amount, unit and values against the label, then tick the confirmation box.';return}if(!valid(['base','amount','cal','protein','carbs','fat','sodium'],['base']))return $('result').textContent='Enter valid values and a positive reference amount.';if(optionalFields.some(k=>$(k).value.trim()!==''&&!valid([k])))return $('result').textContent='Check optional nutrient values; leave unknown values blank.';
+$('manual').open=true;if(automatic&&!missing.length){$('manual').open=true;}qcStateReset({origin:'database',code,meta:qcMetaFromProduct(p,code),ambiguous:!automatic,conflicts:basisWarnings});qcRender(true,qcAutoMode);qcAutoMode=false;}catch(e){if(currentLookup())status.textContent='Lookup unavailable. Check internet connection, try Scan again, or enter the label manually.'}finally{if(currentLookup()){button.disabled=false;if($('quickPanel')===qcPanelEl&&qcState.loading&&qcState.code===code)qcLookupFailed(status.textContent)}}};$('calc').onclick=()=>{if(needsLabelConfirmation&&!$('labelConfirmed').checked){$('result').textContent='Check the serving amount, unit and values against the label, then tick the confirmation box.';return}if(!valid(['base','amount','cal','protein','carbs','fat','sodium'],['base']))return $('result').textContent='Enter valid values and a positive reference amount.';if(optionalFields.some(k=>$(k).value.trim()!==''&&!valid([k])))return $('result').textContent='Check optional nutrient values; leave unknown values blank.';
 if($('sugar').value!==''&&$('added').value!==''&&n('added')>n('sugar'))return $('result').textContent='Added sugars are included in total sugars and cannot exceed the total. Check the label.';
 if(['sat','trans'].some(k=>$(k).value!==''&&n(k)>n('fat')))return $('result').textContent='Saturated and trans fat are included in total fat. Check your label.';
 if($('fiber').value!==''&&n('fiber')>n('carbs'))return $('result').textContent='Dietary fiber is included in total carbohydrate. Check your label.';
@@ -1023,6 +1024,46 @@ function stopScan(){
  const panel=$('scanpanel');if(panel)panel.hidden=true;
  const b=$('scan');if(b)b.disabled=false;
 }
+// Only the camera decoder uses this GS1 validation. Manual barcode entry remains available.
+// UPC-E has six compressed payload digits plus number system and check digit; expand before lookup.
+function gs1Check(code){
+ if(!/^(?:\d{8}|\d{12}|\d{13}|\d{14})$/.test(code))return false;
+ let sum=0;for(let i=0;i<code.length-1;i++)sum+=Number(code[i])*(((code.length-1-i)%2===1)?3:1);
+ return (10-sum%10)%10===Number(code.at(-1));
+}
+function expandUpce(raw){
+ if(!/^[01]\d{7}$/.test(raw))return '';
+ const [ns,a,b,c,d,e,f,check]=raw;
+ let body;
+ if(f==='0'||f==='1'||f==='2')body=ns+a+b+f+'0000'+c+d+e;
+ else if(f==='3')body=ns+a+b+c+'00000'+d+e;
+ else if(f==='4')body=ns+a+b+c+d+'00000'+e;
+ else body=ns+a+b+c+d+e+'0000'+f;
+ const upca=body+check;
+ return gs1Check(upca)?upca:'';
+}
+function scanRetailCode(result){
+ const raw=String(result?.rawValue||'').trim(),fmt=String(result?.format||'').toLowerCase();
+ if(fmt&&!['upc_a','upc_e','ean_13','ean_8'].includes(fmt))return null;
+ let code=raw;
+ if(fmt==='upc_e'){code=raw.length===12&&gs1Check(raw)?raw:expandUpce(raw);}
+ else if(fmt==='ean_8'&&raw.length!==8)return null;
+ else if((fmt==='ean_13'||fmt==='upc_a')&&![12,13].includes(raw.length))return null;
+ if(!gs1Check(code))return null;
+ // For temporal matching, a UPC-A and its zero-padded EAN-13 are the same GTIN.
+ const key=code.length===12?'0'+code:code;
+ return {code,key};
+}
+function preferredScannedBarcode(code){
+ // Use an existing checked UPC/EAN alias if available; never overwrite or migrate a saved label.
+ const alias=code.length===12?'0'+code:code.length===13&&code.startsWith('0')?code.slice(1):'';
+ if(typeof verifiedProducts!=='undefined'&&verifiedProducts){
+  if(verifiedProducts[code])return code;
+  if(alias&&verifiedProducts[alias])return alias;
+ }
+ return code;
+}
+
 function startScan(){
  stopScan();
  const token=scanToken,status=$('scanstatus'),button=$('scan'),panel=$('scanpanel'),video=$('scanvideo');
@@ -1051,18 +1092,33 @@ function startScan(){
    if(!current()){releaseStream(stream);return;}
    scanStream=stream;video.srcObject=stream;await video.play();
    if(!current())return;
-   status.textContent='Point the camera at the product barcode.';
-   let failures=0;
+   status.textContent='Point the camera at one product barcode and hold steady.';
+   let failures=0,candidate=null;
    async function frame(){
     if(!current())return;
     try{
+     const t=Number(video.currentTime),stamp=Number.isFinite(t)&&t>0?t:null;
      const results=video.readyState>=2?await detector.detect(video):[];
      if(!current())return;
      failures=0;
-     const hit=results.find(r=>/^\d{8,14}$/.test(r.rawValue));
-     if(hit){$('barcode').value=hit.rawValue;stopScan();status.textContent='Barcode detected: '+hit.rawValue+'. Tap Scan another product when ready.';button.textContent='Scan another product';$('lookup').click();return;}
+     const distinct=new Map();
+     for(const hit of results){const retail=scanRetailCode(hit);if(retail&&!distinct.has(retail.key))distinct.set(retail.key,retail);}
+     if(distinct.size!==1){
+      candidate=null;
+      status.textContent=distinct.size>1?'More than one barcode visible. Center one code and hold steady.':results.length?'Barcode not confirmed. Hold steady, or enter the printed digits manually.':'Point the camera at one product barcode and hold steady.';
+     }else{
+      const hit=distinct.values().next().value;
+      if(!candidate||candidate.key!==hit.key)candidate={key:hit.key,code:hit.code,count:1,stamp};
+      else if(stamp===null||candidate.stamp===null||stamp>candidate.stamp){candidate.count++;candidate.stamp=stamp;candidate.code=hit.code;}
+      if(candidate.count>=2){
+       const confirmed=preferredScannedBarcode(candidate.code);
+       $('barcode').value=confirmed;stopScan();status.textContent='Barcode confirmed: '+confirmed+'. Tap Scan another product when ready.';button.textContent='Scan another product';$('lookup').click();return;
+      }
+      status.textContent='Checking barcode… hold steady for confirmation.';
+     }
     }catch(e){
      if(!current())return;
+     candidate=null;
      if(++failures>=5){stopScan();status.textContent='Camera scan interrupted. Tap Scan with camera to retry or enter the barcode manually.';return;}
      status.textContent='Adjusting camera…';
     }

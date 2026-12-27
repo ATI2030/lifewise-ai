@@ -1,4 +1,4 @@
-const VERSION='lifewise-shell-v2.3.14-compact-nutrition';
+const VERSION='lifewise-shell-v2.3.15-portrait-nutrition';
 const SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
 const OCR=['./tesseract.min.js','./worker.min.js','./tesseract-core-lstm.js','./tesseract-core-lstm.wasm','./eng.traineddata.gz'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(VERSION).then(cache=>cache.addAll(SHELL.map(f=>new Request(new URL(f,self.registration.scope),{cache:'reload'}))))));

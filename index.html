@@ -505,7 +505,7 @@ const lwActualSavings=()=>savingsLog.map((r,i)=>({...r,i})).filter(r=>lwValidDat
 function renderHome22(){
  const w=currentWellness(),meals=dayMeals(),s=lwActualSavings().filter(r=>r.date===todayKey()),count=lwInventoryStock().length;
  const tiles=[['nutrition','Nutrition','Scan a food, check its label'],['compare','Compare','Find the better choice for you'],['savings','Savings','Track grocery savings'],['kitchen','Kitchen',count?count+' in-stock item'+(count===1?'':'s'):'Plan what you have'],['wellness','Wellness','Daily habits and check-ins'],['weight','Weight','My Weight Journey']];
- main.innerHTML=`<div id="lwHome" class="lw-dashboard lw-home"><section class="lw-home-hero"><span class="lw-kicker">Your everyday companion</span><h2>Live healthier.<br>Spend smarter.</h2><p class="lw-subtitle">Small choices today, better habits tomorrow.</p><div class="lw-actions"><button data-go="nutrition">Scan a product</button><button data-go="compare" class="soft">Compare products</button></div></section><section><div class="lw-row-head"><h3>Today</h3><small>${esc(lwDate(todayKey()))}</small></div><div class="lw-home-summary">${lwStat('Food entries logged',String(meals.length),meals.length?Math.round(sum(meals,'cal'))+' kcal logged':'Nothing logged yet')}${lwStat('Water',finite(w.water)?w.water+' fl oz':'—',finite(w.water)?'Logged today':'Not logged')}${lwStat('Activity',finite(w.activity)?w.activity+' min':'—',finite(w.steps)?w.steps+' steps':'Not logged')}${lwStat('Grocery savings',money(sum(s,'value')),'Actual savings recorded')}</div><div class="lw-actions"><button data-go="nutrition">Log food</button><button data-go="wellness" class="soft">Check in</button></div></section><div class="lw-row-head"><h3>Make today count</h3></div><div class="lw-dash-tiles">${tiles.map(([p,t,sub])=>`<button class="lw-tile" data-go="${p}">${lwSvg(p)}<strong>${esc(t)}</strong><small>${esc(sub)}</small></button>`).join('')}</div><section><h3>Food logged today</h3>${meals.map(m=>`<div class="item"><span>${esc(m.name)} · ${Math.round(m.cal)} kcal</span><button data-mealremove="${mealLog.indexOf(m)}">Remove</button></div>`).join('')||'<p class="lw-empty">No food logged as eaten yet.</p>'}</section><section><h3>Saved foods</h3>${foods.map((f,i)=>`<div class="item"><span>${esc(f.name)} · ${f.cal.toFixed(0)} kcal</span><button data-foodremove="${i}">Remove</button></div>`).join('')||'<p class="lw-empty">No saved foods yet.</p>'}</section><p class="muted">Private prototype v2.3.9 · Safer Label Reader • Optional Open Food Facts lookup • No medical advice</p></div>`;
+ main.innerHTML=`<div id="lwHome" class="lw-dashboard lw-home"><section class="lw-home-hero"><span class="lw-kicker">Your everyday companion</span><h2>Live healthier.<br>Spend smarter.</h2><p class="lw-subtitle">Small choices today, better habits tomorrow.</p><div class="lw-actions"><button data-go="nutrition">Scan a product</button><button data-go="compare" class="soft">Compare products</button></div></section><section><div class="lw-row-head"><h3>Today</h3><small>${esc(lwDate(todayKey()))}</small></div><div class="lw-home-summary">${lwStat('Food entries logged',String(meals.length),meals.length?Math.round(sum(meals,'cal'))+' kcal logged':'Nothing logged yet')}${lwStat('Water',finite(w.water)?w.water+' fl oz':'—',finite(w.water)?'Logged today':'Not logged')}${lwStat('Activity',finite(w.activity)?w.activity+' min':'—',finite(w.steps)?w.steps+' steps':'Not logged')}${lwStat('Grocery savings',money(sum(s,'value')),'Actual savings recorded')}</div><div class="lw-actions"><button data-go="nutrition">Log food</button><button data-go="wellness" class="soft">Check in</button></div></section><div class="lw-row-head"><h3>Make today count</h3></div><div class="lw-dash-tiles">${tiles.map(([p,t,sub])=>`<button class="lw-tile" data-go="${p}">${lwSvg(p)}<strong>${esc(t)}</strong><small>${esc(sub)}</small></button>`).join('')}</div><section><h3>Food logged today</h3>${meals.map(m=>`<div class="item"><span>${esc(m.name)} · ${Math.round(m.cal)} kcal</span><button data-mealremove="${mealLog.indexOf(m)}">Remove</button></div>`).join('')||'<p class="lw-empty">No food logged as eaten yet.</p>'}</section><section><h3>Saved foods</h3>${foods.map((f,i)=>`<div class="item"><span>${esc(f.name)} · ${f.cal.toFixed(0)} kcal</span><button data-foodremove="${i}">Remove</button></div>`).join('')||'<p class="lw-empty">No saved foods yet.</p>'}</section><p class="muted">Private prototype v2.3.10 · Safer Label Reader • Optional Open Food Facts lookup • No medical advice</p></div>`;
 }
 let kitchenFilter='All',kitchenDraft=null,kitchenEditIndex=null;
 const kitchenLocations=[['Freezer','Freezer'],['Refrigerator','Fridge'],['Pantry','Pantry']];
@@ -1152,7 +1152,7 @@ function ocrCombinePasses(readings){
  }
  for(const k of conflicts)delete fields[k];for(const k of dvConflicts)delete printedDv[k];
  if((fields.sat??0)>(fields.fat??Infinity)||(fields.trans??0)>(fields.fat??Infinity)||(fields.fiber??0)>(fields.carbs??Infinity)||(fields.added??0)>(fields.sugar??Infinity))return {data:best.data,parsed:{ok:false,reason:'Photo passes have inconsistent nutrient totals. Enter manually.',fields:{},unit:'',unread:[]}};
- return {data:best.data,parsed:{...best.parsed,fields,printedDv,reviewOnly:valid.some(x=>x.parsed.reviewOnly),unread:Object.keys(ocrNames).filter(k=>!Object.hasOwn(fields,k)).map(k=>ocrNames[k]),recovered,conflictCount:conflicts.size}};
+ return {data:best.data,parsed:{...best.parsed,fields,printedDv,dvConflictKeys:[...dvConflicts],reviewOnly:valid.some(x=>x.parsed.reviewOnly),unread:Object.keys(ocrNames).filter(k=>!Object.hasOwn(fields,k)).map(k=>ocrNames[k]),recovered,conflictCount:conflicts.size}};
 }
 // Deterministic luminance + Lanczos enhancement. Preserve the original crop until this pass,
 // rather than resampling the already interpolated image a second time.
@@ -1174,6 +1174,52 @@ async function ocrContrastVariant(file,threshold){
  if(typeof createImageBitmap!=='function')return null;let bitmap;
  try{bitmap=await createImageBitmap(file);const ratio=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bitmap.width*ratio));c.height=Math.max(1,Math.round(bitmap.height*ratio));const ctx=c.getContext('2d',{willReadFrequently:true});if(!ctx)return null;ctx.drawImage(bitmap,0,0,c.width,c.height);const im=ctx.getImageData(0,0,c.width,c.height),a=ocrEnhancePixels(im.data,c.width,c.height,threshold);if(!a)return null;c.width=a.width+30;c.height=a.height+30;ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.putImageData(new ImageData(a.data,a.width,a.height),15,15);return await new Promise(resolve=>c.toBlob(resolve,'image/png'));}catch{return null;}finally{bitmap?.close?.();}
 }
+// A compact footer can be much smaller than the large macro text. Use the recognized
+// micronutrient anchors to enlarge that strip independently, without interpreting adjacent numbers.
+function ocrFooterBounds(raw,width,height,tight=false){
+ const words=(raw?.blocks||[]).flatMap(b=>(b.paragraphs||[]).flatMap(p=>(p.lines||[]).flatMap(l=>l.words||[])));
+ const anchors=words.filter(w=>/^(?:vit(?:amin)?\.?|calcium|iron|potas(?:sium)?\.?)$/i.test(String(w.text||'').replace(/^[•·]+|[,:;]+$/g,''))&&w.bbox&&w.confidence>=50);
+ if(!anchors.length)return null;
+ const heights=anchors.map(w=>w.bbox.y1-w.bbox.y0).filter(v=>v>0).sort((a,b)=>a-b),h=heights[Math.floor(heights.length/2)];if(!h)return null;
+ const top=Math.min(...anchors.map(w=>w.bbox.y0)),bottom=Math.max(...anchors.map(w=>w.bbox.y1));
+ if(top<0||bottom>height||bottom-top>height*.45)return null;
+ const spread=Math.max(...anchors.map(w=>w.bbox.x1))-Math.min(...anchors.map(w=>w.bbox.x0));
+ const inline=anchors.length>=2&&bottom-top<2.4*h&&spread>4*h;
+ if(tight&&!inline)return null;
+ const y=Math.max(0,Math.floor(top-(tight?1.1:1.8)*h)),end=Math.min(height,Math.ceil(bottom+(tight?1.0:3.2)*h));
+ if(end-y>=height*.75)return null;
+ // Keep the entire horizontal span: a missing nutrient may lie beyond the last detected word.
+ const firstAnchor=anchors.slice().sort((a,b)=>a.bbox.x0-b.bbox.x0)[0];
+ // In a single-row label, omit the much larger adjacent calories block when the
+ // Vitamin D anchor identifies the start of the micronutrient strip.
+ const suffixAnchor=tight==='suffix'?anchors.find(w=>/^calcium$/i.test(w.text))||anchors.slice().sort((a,b)=>a.bbox.x0-b.bbox.x0)[Math.floor(anchors.length/2)]:null;
+ const x=suffixAnchor?Math.max(0,Math.floor(suffixAnchor.bbox.x0-1.1*h)):tight&&/^vit/i.test(firstAnchor.text)?Math.max(0,Math.floor(firstAnchor.bbox.x0-.65*h)):0;
+ return {x,y,w:width-x,h:end-y};
+}
+async function ocrFooterVariant(file,raw,threshold,tight=false){
+ if(typeof createImageBitmap!=='function')return null;let b;
+ try{b=await createImageBitmap(file);const r=ocrFooterBounds(raw,b.width,b.height,tight);if(!r)return null;
+  const c=document.createElement('canvas');const scale=Math.min(1,1800/Math.max(r.w,r.h));c.width=Math.max(1,Math.round(r.w*scale));c.height=Math.max(1,Math.round(r.h*scale));const ctx=c.getContext('2d',{willReadFrequently:true});if(!ctx)return null;
+  ctx.drawImage(b,r.x,r.y,r.w,r.h,0,0,c.width,c.height);
+  const im=ctx.getImageData(0,0,c.width,c.height),a=ocrEnhancePixels(im.data,c.width,c.height,threshold);if(!a)return null;
+  c.width=a.width+30;c.height=a.height+30;ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.putImageData(new ImageData(a.data,a.width,a.height),15,15);return await new Promise(resolve=>c.toBlob(resolve,'image/png'));
+ }catch{return null;}finally{b?.close?.();}
+}
+function ocrFooterConsensus(parsed,reads){
+ if(!parsed.ok||parsed.lowOverall||!reads.length)return parsed;
+ const dv={...parsed.printedDv};
+ const extracted=reads.map(readLabelDv);
+ for(const k of printedDvKeys){
+  if(parsed.dvConflictKeys?.includes(k))continue;
+  const votes=extracted.filter(r=>Object.hasOwn(r,k)).map(r=>r[k]);
+  const unique=new Set(votes);
+  // A repeated, explicit percentage from an independently rendered crop can fill a missing field.
+  // Do not carry a number from another nutrient or override a conflicting reading.
+  if(Object.hasOwn(dv,k)){if(votes.length>=2&&unique.size===1&&votes[0]!==dv[k])delete dv[k];continue;}
+  if(votes.length>=2&&unique.size===1)dv[k]=votes[0];
+ }
+ return {...parsed,printedDv:dv,reviewOnly:true};
+}
 function ocrPreviewMarkup(parsed){
  const previous=verifiedProducts[activeBarcode],same=$('basis').value===parsed.unit&&Number($('base').value)===parsed.fields.base;
  const currentKind=priorVerifiedDate?'Saved label':'Current values';
@@ -1186,10 +1232,11 @@ function ocrPreviewMarkup(parsed){
   const diff=v!==null&&old!==null&&(!comparable||Math.abs(v-old)>1e-8);
   const missing=v===null;const matched=!missing&&!diff&&old!==null&&comparable;
   if(diff)changed++;if(missing)unread++;
+  const pct=parsed.printedDv?.[k];
+  if(missing&&pct!==undefined){unread--;rows.push('<div class="ocr-row"><span>'+esc(ocrNames[k])+'</span><strong>'+esc(qcFmt(pct))+'% DV</strong><small>Printed percentage found. '+(old!==null&&same?'Current amount '+esc(fmt(old,unit))+' is kept for label review.':'Exact amount not printed or not read; not estimated.')+'</small></div>');continue;}
   const label=missing?'Unread • no new amount':diff?'Different from '+currentKind.toLowerCase():matched?'Matches '+currentKind.toLowerCase():'Read from photo';
-  rows.push('<div class="ocr-row '+(missing?'ocr-unread':diff?'ocr-difference':matched?'ocr-matched':'')+'"><span>'+esc(ocrNames[k])+'</span><strong>'+esc(fmt(v,unit))+'</strong><small>'+esc(label)+(old!==null&&(diff||missing)?' · '+esc(currentKind)+': '+esc(fmt(old,k==='base'?$('basis').value:unit))+(k!=='base'&&!same?' (different serving basis)':''):'')+'</small></div>');
+  rows.push('<div class="ocr-row '+(missing?'ocr-unread':diff?'ocr-difference':matched?'ocr-matched':'')+'"><span>'+esc(ocrNames[k])+'</span><strong>'+esc(fmt(v,unit))+'</strong><small>'+esc(label)+(pct!==undefined?' · '+esc(qcFmt(pct))+'% DV printed on package':'')+(old!==null&&(diff||missing)?' · '+esc(currentKind)+': '+esc(fmt(old,k==='base'?$('basis').value:unit))+(k!=='base'&&!same?' (different serving basis)':''):'')+'</small></div>');
  }
- for(const [k,v] of Object.entries(parsed.printedDv||{}))rows.push('<div class="ocr-row"><span>'+esc(ocrNames[k])+' (% DV on package)</span><strong>'+esc(qcFmt(v))+'%</strong><small>Printed percentage only; check the label.</small></div>');
  return {html:rows.join(''),changed,unread,hasPrior};
 }
 let ocrReading=0,ocrCandidate=null,ocrBitmap=null,ocrSelection=null,ocrDrag=null;
@@ -1231,34 +1278,49 @@ async function ocrReadImage(file,cropped){
  $('manual').open=true;ocrStatus.scrollIntoView?.({behavior:'smooth',block:'center'});
  if(!file.type.startsWith('image/')||file.size>20*1024*1024){ocrStatus.textContent='Choose an image under 20 MB.';return}
  ocrStatus.textContent='Reading the label privately on this device. First use may take a moment…';
- let worker=null,timer,expired=false;
+ let worker=null,timer,expired=false,bestSoFar=null;
  try{
    const operation=(async()=>{
      const T=await loadLocalOcr();if(expired||!live())throw Error('Stale reading');
      const root=new URL('./',location.href).href;
      worker=await T.createWorker('eng',1,{workerPath:root+'worker.min.js',corePath:root+'tesseract-core-lstm.js',langPath:root,workerBlobURL:false,gzip:true,cacheMethod:'none',logger:m=>{if(!expired&&live()&&m.status==='recognizing text')ocrStatus.textContent='Reading label… '+Math.round((m.progress||0)*100)+'%';}});
      if(expired||!live()){await worker.terminate();worker=null;throw Error('Stale reading')}
-     const readings=[];const read=async(image,mode)=>{if(expired||!live())throw Error('Stale reading');await worker.setParameters({tessedit_pageseg_mode:mode});readings.push((await worker.recognize(image,{}, {blocks:true,text:true})).data);return ocrCombinePasses(readings);};
+     const readings=[],sources=[];const read=async(image,mode)=>{if(expired||!live())throw Error('Stale reading');await worker.setParameters({tessedit_pageseg_mode:mode});const data=(await worker.recognize(image,{}, {blocks:true,text:true})).data;readings.push(data);sources.push({data,image});bestSoFar=ocrCombinePasses(readings);return bestSoFar;};
      const complete=p=>p.ok&&!p.lowOverall&&ocrRequired.every(k=>Object.hasOwn(p.fields,k));
+     const microMissing=p=>p.ok&&printedDvKeys.some(k=>!Object.hasOwn(p.printedDv||{},k)&&!Object.hasOwn(p.fields,k));
      let chosen=await read(file,cropped?'11':'6');
-     if(!complete(chosen.parsed)){
+     
+     if(!complete(chosen.parsed)||microMissing(chosen.parsed)){
       chosen=await read(file,cropped?'6':'11');
       if(!complete(chosen.parsed))for(const t of (cropped?[null,140,170]:[null])){
-       if(expired||!live())break;const image=await ocrContrastVariant(file,t);if(image)chosen=await read(image,t===null?'6':'11');
+       if(expired||!live()||ocrHardAmbiguity(chosen.parsed.reason))break;const image=await ocrContrastVariant(file,t);if(image)chosen=await read(image,t===null?'6':'11');
       }
+     }
+     if(microMissing(chosen.parsed)&&!chosen.parsed.lowOverall&&!ocrHardAmbiguity(chosen.parsed.reason)){
+      // Each candidate strip originates in the exact same image. Only merge explicitly named
+      // percentages from agreeing crop reads, never a crop that has no validated serving basis.
+      const anchor=sources.slice().sort((a,b)=>Object.keys(readLabelDv(b.data)).length-Object.keys(readLabelDv(a.data)).length||(b.image===file)-(a.image===file))[0];
+      const footerReads=[];
+      for(const [threshold,mode,tight] of [[null,'11',false],[null,'7',true],[null,'11','suffix'],[170,'7','suffix']]){
+       if(expired||!live())break;let image=await ocrFooterVariant(anchor.image,anchor.data,threshold,tight);if(!image&&tight&&threshold===null){image=await ocrFooterVariant(anchor.image,anchor.data,140,false);if(image)await worker.setParameters({tessedit_pageseg_mode:'6'});}else if(image)await worker.setParameters({tessedit_pageseg_mode:mode});if(!image)continue;
+       footerReads.push((await worker.recognize(image,{}, {blocks:true,text:true})).data);
+       bestSoFar={...chosen,parsed:ocrFooterConsensus(chosen.parsed,footerReads)};
+       if(!microMissing(bestSoFar.parsed))break;
+      }
+      chosen={...chosen,parsed:ocrFooterConsensus(chosen.parsed,footerReads)};
      }
      return chosen;
    })();
-   const {data,parsed}=await Promise.race([operation,new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;reject(Error('Reading timed out'));},90000)})]);
+   const {data,parsed}=await Promise.race([operation,new Promise((resolve,reject)=>{timer=setTimeout(()=>{expired=true;if(bestSoFar?.parsed?.ok)resolve(bestSoFar);else reject(Error('Reading timed out'));},90000)})]);
    if(!live())return;
    $('ocrRaw').textContent=String(data.text||'');
    ocrReview.hidden=false;
    if(!parsed.ok){$('ocrSummary').textContent=parsed.reason; $('ocrPreview').textContent='No fields changed. You may enter printed % DV in Vitamins & minerals without changing existing amounts.';const ambiguous=ocrHardAmbiguity(parsed.reason);ocrStatus.textContent=ambiguous?(cropped?'Choose the correct printed serving basis and enter its amounts manually. Nothing changed.':'Possible multiple serving bases or clutter. Crop the ENTIRE label, including every amount column, or enter the correct printed serving manually. Nothing changed.'):cropped?'This crop could not be read reliably. Enter the printed values manually, or retry with a clearer complete panel. Nothing was changed.':'Photo reading needs another try. Crop the full label or enter the printed values manually.';if(!cropped)await prepareOcrCrop(file,live);else if(cropped&&!ambiguous)$('ocrCropPanel').scrollIntoView?.({behavior:'smooth',block:'start'});return;}
    const review=ocrPreviewMarkup(parsed),missingRequired=ocrRequired.filter(k=>!Object.hasOwn(parsed.fields,k));
    $('ocrPreview').innerHTML=review.html;
-   $('ocrSummary').textContent=review.changed+' different amount(s), '+review.unread+' unread. '+(parsed.lowCount?'Unclear OCR lines were excluded. ':'')+(parsed.conflictCount?'Conflicting reads were left unknown. ':'')+(parsed.lowOverall?'Photo quality looks uncertain; edit the proposed values or retry. ':'')+(missingRequired.length?'Some required amounts were not reliably read: '+missingRequired.map(k=>ocrNames[k]).join(', ')+'. Existing same-serving values can be kept and checked against the package. ':'Check all proposed numbers on the actual package. ')+(review.hasPrior?'Your saved record is unchanged until you confirm and remember the replacement.':'');
+   $('ocrSummary').textContent=review.changed+' different amount(s), '+review.unread+' unread. '+Object.keys(parsed.printedDv||{}).length+' printed vitamin/mineral percentage(s) found. '+(parsed.lowCount?'Unclear OCR lines were excluded. ':'')+(parsed.conflictCount?'Conflicting reads were left unknown. ':'')+(parsed.lowOverall?'Photo quality looks uncertain; edit the proposed values or retry. ':'')+(missingRequired.length?'Some required amounts were not reliably read: '+missingRequired.map(k=>ocrNames[k]).join(', ')+'. Existing same-serving values can be kept and checked against the package. ':'Check all proposed numbers on the actual package. ')+(review.hasPrior?'Your saved record is unchanged until you confirm and remember the replacement.':'');
    ocrStatus.textContent=(parsed.compact?'Compact label read. ':'Photo read. ')+'Review the results below. Nothing has changed.';
-   ocrCandidate={parsed,signature};ocrApply.disabled=false;if(!cropped&&missingRequired.length)await prepareOcrCrop(file,live);if(!live())return;
+   ocrCandidate={parsed,signature};ocrApply.disabled=false;if(!cropped&&(missingRequired.length||printedDvKeys.some(k=>!Object.hasOwn(parsed.fields,k)&&!Object.hasOwn(parsed.printedDv||{},k))))await prepareOcrCrop(file,live);if(!live())return;
    $('ocrConfirmPanel').hidden=!!(missingRequired.length||parsed.lowOverall||parsed.reviewOnly||review.changed>0||Object.values(readPrintedDv()).length>0);
    ocrSave.textContent=activeBarcode&&activeBarcode===$('barcode').value.trim()?'Confirm & remember label':'Confirm label amounts';
    ocrReview.scrollIntoView?.({behavior:'smooth',block:'start'});

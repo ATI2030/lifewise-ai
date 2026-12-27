@@ -505,7 +505,7 @@ const lwActualSavings=()=>savingsLog.map((r,i)=>({...r,i})).filter(r=>lwValidDat
 function renderHome22(){
  const w=currentWellness(),meals=dayMeals(),s=lwActualSavings().filter(r=>r.date===todayKey()),count=lwInventoryStock().length;
  const tiles=[['nutrition','Nutrition','Scan a food, check its label'],['compare','Compare','Find the better choice for you'],['savings','Savings','Track grocery savings'],['kitchen','Kitchen',count?count+' in-stock item'+(count===1?'':'s'):'Plan what you have'],['wellness','Wellness','Daily habits and check-ins'],['weight','Weight','My Weight Journey']];
- main.innerHTML=`<div id="lwHome" class="lw-dashboard lw-home"><section class="lw-home-hero"><span class="lw-kicker">Your everyday companion</span><h2>Live healthier.<br>Spend smarter.</h2><p class="lw-subtitle">Small choices today, better habits tomorrow.</p><div class="lw-actions"><button data-go="nutrition">Scan a product</button><button data-go="compare" class="soft">Compare products</button></div></section><section><div class="lw-row-head"><h3>Today</h3><small>${esc(lwDate(todayKey()))}</small></div><div class="lw-home-summary">${lwStat('Food entries logged',String(meals.length),meals.length?Math.round(sum(meals,'cal'))+' kcal logged':'Nothing logged yet')}${lwStat('Water',finite(w.water)?w.water+' fl oz':'—',finite(w.water)?'Logged today':'Not logged')}${lwStat('Activity',finite(w.activity)?w.activity+' min':'—',finite(w.steps)?w.steps+' steps':'Not logged')}${lwStat('Grocery savings',money(sum(s,'value')),'Actual savings recorded')}</div><div class="lw-actions"><button data-go="nutrition">Log food</button><button data-go="wellness" class="soft">Check in</button></div></section><div class="lw-row-head"><h3>Make today count</h3></div><div class="lw-dash-tiles">${tiles.map(([p,t,sub])=>`<button class="lw-tile" data-go="${p}">${lwSvg(p)}<strong>${esc(t)}</strong><small>${esc(sub)}</small></button>`).join('')}</div><section><h3>Food logged today</h3>${meals.map(m=>`<div class="item"><span>${esc(m.name)} · ${Math.round(m.cal)} kcal</span><button data-mealremove="${mealLog.indexOf(m)}">Remove</button></div>`).join('')||'<p class="lw-empty">No food logged as eaten yet.</p>'}</section><section><h3>Saved foods</h3>${foods.map((f,i)=>`<div class="item"><span>${esc(f.name)} · ${f.cal.toFixed(0)} kcal</span><button data-foodremove="${i}">Remove</button></div>`).join('')||'<p class="lw-empty">No saved foods yet.</p>'}</section><p class="muted">Private prototype v2.3.8 · Safer Label Reader • Optional Open Food Facts lookup • No medical advice</p></div>`;
+ main.innerHTML=`<div id="lwHome" class="lw-dashboard lw-home"><section class="lw-home-hero"><span class="lw-kicker">Your everyday companion</span><h2>Live healthier.<br>Spend smarter.</h2><p class="lw-subtitle">Small choices today, better habits tomorrow.</p><div class="lw-actions"><button data-go="nutrition">Scan a product</button><button data-go="compare" class="soft">Compare products</button></div></section><section><div class="lw-row-head"><h3>Today</h3><small>${esc(lwDate(todayKey()))}</small></div><div class="lw-home-summary">${lwStat('Food entries logged',String(meals.length),meals.length?Math.round(sum(meals,'cal'))+' kcal logged':'Nothing logged yet')}${lwStat('Water',finite(w.water)?w.water+' fl oz':'—',finite(w.water)?'Logged today':'Not logged')}${lwStat('Activity',finite(w.activity)?w.activity+' min':'—',finite(w.steps)?w.steps+' steps':'Not logged')}${lwStat('Grocery savings',money(sum(s,'value')),'Actual savings recorded')}</div><div class="lw-actions"><button data-go="nutrition">Log food</button><button data-go="wellness" class="soft">Check in</button></div></section><div class="lw-row-head"><h3>Make today count</h3></div><div class="lw-dash-tiles">${tiles.map(([p,t,sub])=>`<button class="lw-tile" data-go="${p}">${lwSvg(p)}<strong>${esc(t)}</strong><small>${esc(sub)}</small></button>`).join('')}</div><section><h3>Food logged today</h3>${meals.map(m=>`<div class="item"><span>${esc(m.name)} · ${Math.round(m.cal)} kcal</span><button data-mealremove="${mealLog.indexOf(m)}">Remove</button></div>`).join('')||'<p class="lw-empty">No food logged as eaten yet.</p>'}</section><section><h3>Saved foods</h3>${foods.map((f,i)=>`<div class="item"><span>${esc(f.name)} · ${f.cal.toFixed(0)} kcal</span><button data-foodremove="${i}">Remove</button></div>`).join('')||'<p class="lw-empty">No saved foods yet.</p>'}</section><p class="muted">Private prototype v2.3.9 · Safer Label Reader • Optional Open Food Facts lookup • No medical advice</p></div>`;
 }
 let kitchenFilter='All',kitchenDraft=null,kitchenEditIndex=null;
 const kitchenLocations=[['Freezer','Freezer'],['Refrigerator','Fridge'],['Pantry','Pantry']];
@@ -754,13 +754,18 @@ function go(p){stopScan();qcAutoMode=false;page=p;render();window.scrollTo(0,0)}
 <h4>Review the label reading</h4><p id="ocrSummary"></p><div id="ocrPreview" class="ocr-review-grid"></div>
 <details><summary>See recognized label text</summary><pre id="ocrRaw" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>
 <div id="ocrConfirmPanel" hidden><label class="ocr-confirm"><input type="checkbox" id="ocrConfirmed"> I've checked the serving size, units, and each proposed number against this exact package. Unread amounts should remain unknown.</label><button id="ocrConfirmSave" class="wide" type="button" disabled>Confirm &amp; remember label</button></div>
-<button id="ocrApply" class="wide soft" type="button" disabled>Edit proposed amounts first</button><button id="ocrDiscard" class="wide soft" type="button">Discard photo reading</button>
-<p class="muted">Nothing changes until you choose an action. Unread amounts never become zero and are not copied from the database. An existing saved label is replaced only after your explicit confirmation and save.</p>
+<button id="ocrApply" class="wide soft" type="button" disabled>Use suggestions &amp; review label</button><button id="ocrDiscard" class="wide soft" type="button">Discard photo reading</button>
+<p class="muted">Nothing changes until you choose an action. Unread amounts never become zero. Existing amounts for the same serving are kept for manual review. An existing saved label is replaced only after your explicit confirmation and save.</p>
 </div>
 </div>
-<p class="muted">Enter actual nutrition from your package label. Blank fields are not assumed to be zero.</p><label for="name">Food name</label><input id="name" value="" placeholder="Food name on the package"><div class="nutri-grid"><div><label for="basis">Label measurement unit</label><select id="basis"><option value="g">Grams (g)</option><option value="ml">Milliliters (mL)</option></select></div><div>${field('base','Serving size on label','')}</div></div><label for="amount">How much did you eat?</label><div class="portion-buttons"><button id="halfportion" type="button">½ serving</button><button id="oneportion" type="button">1 serving</button><button id="twoportion" type="button">2 servings</button></div><details id="portiondetail"><summary>Custom amount</summary>${field('amount','Amount consumed (same unit as label)','')}</details><p id="portiontext" class="muted">1 serving · change only if needed.</p><div class="nutri-grid"><div class="nutri-group">${field('cal','Calories per label serving','')}${field('protein','Protein (g)','')}${field('sodium','Sodium (mg)','')}</div><div class="nutri-group">${field('fat','Total fat (g)','')}<div class="subnutrient">${field('sat','Saturated fat (g, optional)','')}${field('trans','Trans fat (g, optional)','')}</div>${field('chol','Cholesterol (mg, optional)','')}</div><div class="nutri-group" style="grid-column:1/-1">${field('carbs','Total carbohydrate (g)','')}<div class="subnutrient">${field('fiber','Dietary fiber (g, optional)','')}${field('sugar','Total sugars (g, optional)','')}<div class="subnutrient">${field('added','Includes added sugars (g, optional)','')}</div></div></div></div><details id="micronutrients" style="margin-top:14px" open><summary>Vitamins &amp; minerals (optional)</summary><div class="nutri-grid"><div>${field('calcium','Calcium (mg)','')}</div><div>${field('iron','Iron (mg)','')}</div><div>${field('potassium','Potassium (mg)','')}</div><div>${field('vitd','Vitamin D (mcg)','')}</div></div></details><p class="muted">Blank optional nutrients mean not available, not zero. Match the units and serving on your package.</p><div id="confirmPanel" class="result" hidden><b>Check the suggested values against your label</b><p id="suggestionNote" class="muted"></p><label><input type="checkbox" id="labelConfirmed"> I checked the reference amount, unit and all entered nutrients against the package; I corrected any differences.</label></div><button id="qcManualCheck" class="wide soft" type="button">View Quick Food Check</button><button id="calc" class="wide">Calculate nutrition</button></details><div id="result" aria-live="polite"></div></section></div>` ;let needsLabelConfirmation=false,activeBarcode='',priorVerifiedDate=null;
+<p class="muted">Enter actual nutrition from your package label. Blank fields are not assumed to be zero.</p><label for="name">Food name</label><input id="name" value="" placeholder="Food name on the package"><div class="nutri-grid"><div><label for="basis">Label measurement unit</label><select id="basis"><option value="g">Grams (g)</option><option value="ml">Milliliters (mL)</option></select></div><div>${field('base','Serving size on label','')}</div></div><label for="amount">How much did you eat?</label><div class="portion-buttons"><button id="halfportion" type="button">½ serving</button><button id="oneportion" type="button">1 serving</button><button id="twoportion" type="button">2 servings</button></div><details id="portiondetail"><summary>Custom amount</summary>${field('amount','Amount consumed (same unit as label)','')}</details><p id="portiontext" class="muted">1 serving · change only if needed.</p><div class="nutri-grid"><div class="nutri-group">${field('cal','Calories per label serving','')}${field('protein','Protein (g)','')}${field('sodium','Sodium (mg)','')}</div><div class="nutri-group">${field('fat','Total fat (g)','')}<div class="subnutrient">${field('sat','Saturated fat (g, optional)','')}${field('trans','Trans fat (g, optional)','')}</div>${field('chol','Cholesterol (mg, optional)','')}</div><div class="nutri-group" style="grid-column:1/-1">${field('carbs','Total carbohydrate (g)','')}<div class="subnutrient">${field('fiber','Dietary fiber (g, optional)','')}${field('sugar','Total sugars (g, optional)','')}<div class="subnutrient">${field('added','Includes added sugars (g, optional)','')}</div></div></div></div><details id="micronutrients" style="margin-top:14px" open><summary>Vitamins &amp; minerals (optional)</summary><div class="nutri-grid"><div>${field('calcium','Calcium (mg)','')}</div><div>${field('iron','Iron (mg)','')}</div><div>${field('potassium','Potassium (mg)','')}</div><div>${field('vitd','Vitamin D (mcg)','')}</div></div><p class="muted">If the package prints only % Daily Value, enter that percentage here. Leave the amount blank; percentages never become mg or mcg.</p><div class="nutri-grid">${['calcium','iron','potassium','vitd'].map((k,i)=>'<div>'+field('dv_'+k,['Calcium','Iron','Potassium','Vitamin D'][i]+' (% DV on label)','')+'</div>').join('')}</div></details><p class="muted">Blank optional nutrients mean not available, not zero. Match the units and serving on your package.</p><div id="confirmPanel" class="result" hidden><b>Check the suggested values against your label</b><p id="suggestionNote" class="muted"></p><label><input type="checkbox" id="labelConfirmed"> I checked the serving size, unit, all nutrient amounts and printed percentages against the package; I corrected differences.</label><button id="saveCheckedLabel" class="wide soft" type="button">Save checked label to barcode</button><p id="checkedLabelStatus" role="status" class="muted"></p></div><button id="qcManualCheck" class="wide soft" type="button">View Quick Food Check</button><button id="calc" class="wide">Calculate nutrition</button></details><div id="result" aria-live="polite"></div></section></div>` ;let needsLabelConfirmation=false,activeBarcode='',priorVerifiedDate=null;
 const optionalFields=['sugar','added','sat','trans','chol','fiber','calcium','iron','potassium','vitd'];
 const profileFields=['base','cal','protein','carbs','fat','sodium',...optionalFields];
+const printedDvKeys=['calcium','iron','potassium','vitd'];
+const dvNumber=v=>{const x=String(v??'').trim();return /^\d+(?:\.\d+)?$/.test(x)&&Number(x)<=1000?Number(x):null};
+const readPrintedDv=()=>Object.fromEntries(printedDvKeys.map(k=>[k,dvNumber($('dv_'+k).value)]).filter(([,v])=>v!==null));
+function setPrintedDv(values={}){for(const k of printedDvKeys){const v=dvNumber(values?.[k]);$('dv_'+k).value=v===null?'':String(v);}}
+
 let lookupEpoch=0;
 // This section is scoped to a Nutrition render. Every scan uses the existing camera and lookup.
 const qcPanelEl=$('quickPanel');
@@ -803,6 +808,8 @@ function qcRender(force=false,scroll=false){
  ];
  const secondary=([k,label,u,dv])=>{
   const value=fields[k],unclear=!basisReady||(!checked&&qcState.conflicts.includes(k))||(k==='trans'&&value!==null&&fields.fat!==null&&value>fields.fat);
+  const printed=printedDvKeys.includes(k)?readPrintedDv()[k]:undefined;
+  if(printed!==undefined){const identified=basisReady&&!unclear;return '<div class="qc-nutrient qc-'+(identified?'neutral':'gray')+'"'+tileAttrs(value===null?'dv_'+k:k,label,value===null?printed:value,value===null?'% DV':u)+'><small>'+label+'</small><strong>'+(value===null?esc(qcFmt(printed))+' <span>% DV</span>':amount(value,u))+'</strong><span class="qc-dv">'+(value===null?'Printed on package':esc(qcFmt(printed))+'% DV on label')+'</span><div class="qc-pill qc-neutral">'+cueMark('neutral')+(checked?'Label checked':'Review label')+'</div><span class="qc-subline">'+(value===null?'Amount not supplied; not estimated.':'Printed percentage, not a calculated amount.')+'</span></div>';}
   const usable=value!==null&&!unclear,level=usable?'neutral':'gray',pct=usable&&dv?value/dv*100:null;
   const pctText=pct!==null&&Number.isFinite(pct)?'≈ '+esc(qcFmt(pct))+'% DV':usable?'Label amount':value===null?'Not listed / unknown':'Check label';
   const note=value===null?'Not supplied; not assumed zero.':unclear?'Check the package serving and values.':dv?'General FDA reference DV.':'No %DV cue for trans fat.';
@@ -864,8 +871,8 @@ async function qcRefreshSavedMetadata(){
 function qcOpenEdit(field='name'){
  if(qcState.loading||qcState.suspended)return;
  const manual=$('manual');manual.open=true;
- if(['calcium','iron','potassium','vitd'].includes(field))$('micronutrients').open=true;
- const input=$((field==='name'||profileFields.includes(field))?field:'name');
+ if(printedDvKeys.includes(field)||field.startsWith('dv_'))$('micronutrients').open=true;
+ const input=$((field==='name'||profileFields.includes(field)||printedDvKeys.map(k=>'dv_'+k).includes(field))?field:'name');
  input.scrollIntoView?.({behavior:'smooth',block:'center'});
  input.focus?.({preventScroll:true});
 }
@@ -885,7 +892,7 @@ $('qcCompare').onclick=()=>{
 $('kitchenProductBtn').onclick=()=>{if(!useNameInKitchen22($('name').value))$('kitchenProductStatus').textContent='Scan or find a product, or enter its name below, first.';};
 // OCR: conservative single-column US label parser. Never auto-confirms labels.
 function parseLabelText(text) {
- const lines=String(text||'').replace(/\r/g,'').replace(/\u00a0/g,' ').split('\n').map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean);
+ const lines=String(text||'').replace(/\r/g,'').replace(/\u00a0/g,' ').replace(/\s*[•·]\s*(?=(?:vit(?:amin)?\.?\s*d|calcium|iron|potas(?:sium)?\.?)\s)/gi,'\n').split('\n').map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean);
  const combined=lines.join(' ');
  const fail=reason=>({ok:false,reason,fields:{},unit:'',unread:[]});
  if(!/nutrition\s+facts/i.test(combined))return fail('Could not identify a Nutrition Facts heading.');
@@ -1047,10 +1054,56 @@ const ocrFile=$('ocrFile'),ocrGalleryFile=$('ocrGalleryFile'),ocrStatus=$('ocrSt
 const ocrUnits={cal:'kcal',sodium:'mg',chol:'mg',calcium:'mg',iron:'mg',potassium:'mg',vitd:'mcg'};
 const ocrNames={base:'Serving size',cal:'Calories',fat:'Total fat',sat:'Saturated fat',trans:'Trans fat',chol:'Cholesterol',sodium:'Sodium',carbs:'Total carbohydrate',fiber:'Dietary fiber',sugar:'Total sugars',added:'Added sugars',protein:'Protein',vitd:'Vitamin D',calcium:'Calcium',iron:'Iron',potassium:'Potassium'};
 const ocrRequired=['cal','fat','sodium','carbs','protein'];
+const ocrHardAmbiguity=reason=>/ambiguous(?: calorie| or multiple|: multiple)|multiple (?:amount|column|measurement|serving)|repeated|per-container amount|disagree about serving/i.test(reason||'');
+// Exact printed percentages; no conversion into amounts. Ignore duplicates, conflicting or low-confidence numbers.
+function readLabelDv(data){
+ const text=String(data?.text||'').replace(/\s+/g,' ');
+ const result={};const names={vitd:'vit(?:amin)?\\.?\\s*d',calcium:'calcium',iron:'iron',potassium:'potas(?:sium)?\\.?'};
+ for(const [k,name] of Object.entries(names)){
+  const hits=[...text.matchAll(new RegExp('\\b'+name+'\\s*:?\\s*(?:\\d+(?:\\.\\d+)?\\s*(?:mg|mcg|[µμ]g)\\s+)?(\\d+(?:\\.\\d+)?)\\s*%','gi'))];
+  if(hits.length!==1)continue;
+  const v=dvNumber(hits[0][1]);if(v!==null)result[k]=v;
+ }
+ return result;
+}
+// Tabular split label: each column is an amount-per-serving group, not a second serving basis.
+// This fallback accepts only a single recognizable serving size and explicit nutrient units.
+// It deliberately returns partially read review suggestions rather than guessing malformed glyphs.
+function readFooterAmounts(data){
+ const text=String(data?.text||'').replace(/\s+/g,' '), out={};
+ const rules={vitd:['vit(?:amin)?\\.?\\s*d','(?:mcg|[µμ]g)'],calcium:['calcium','mg'],iron:['iron','mg'],potassium:['potas(?:sium)?\\.?','mg']};
+ for(const [k,[name,u]] of Object.entries(rules)){
+  const hits=[...text.matchAll(new RegExp('\\b'+name+'\\s*:?\\s*(\\d+(?:\\.\\d+)?)\\s*'+u+'(?![a-z0-9.])\\s+\\d+(?:\\.\\d+)?\\s*%','gi'))];
+  if(hits.length===1)out[k]=Number(hits[0][1]);
+ }
+ return out;
+}
+function parseTabularReview(data){
+ const raw=String(data?.text||''),text=raw.replace(/\s+/g,' ');
+ const fail=()=>({ok:false,reason:'Tabular serving or label text unclear.',fields:{},unit:'',unread:[]});
+ const sizeContext=/\bserving\s*size\b/i.test(text)||(/\b\d+(?:\.\d+)?\s+servings?\b/i.test(text)&&/\bper\s+container\b/i.test(text)&&/\b(?:drained|cup|oz|piece|tablespoon|tsp)\b/i.test(text));
+ if(!/\bnutrition\b/i.test(text)||!/\bfacts\b/i.test(text)||!sizeContext||!/\btotal\s*fat\b/i.test(text)||!/\btotal\s*carb/i.test(text))return fail();
+ if(/\bper\s+(?:100\s*(?:g|ml)|package)\b|\bas\s+(?:prepared|packaged)\b|\bwith\s+milk\b|\bper\s+container\b.*\bper\s+container\b/i.test(text)||(/\bundrained\b/i.test(text)&&/\bdrained\b/i.test(text)))return fail();
+ const servings=[...text.matchAll(/\(\s*(\d+(?:\.\d+)?)\s*(g|ml)\s*\)/gi)];
+ if(servings.length!==1||Number(servings[0][1])<=0)return fail();
+ const fields={base:Number(servings[0][1])},unit=servings[0][2].toLowerCase();
+ const specs={cal:['calories(?:\\s+per\\s+serving)?','(?:kcal)?'],fat:['total\\s*fat','g'],sat:['(?:sat\\.?|saturated)\\s*fat','g'],trans:['trans\\s*fat','g'],chol:['cholesterol','mg'],sodium:['sodium','mg'],carbs:['total\\s*carb(?:ohydrates?)?\\.?','g'],fiber:['dietary\\s*fib(?:er|re)','g'],sugar:['total\\s*sugars?','g'],protein:['protein','g']};
+ for(const [k,[name,u]] of Object.entries(specs)){
+  const anchors=[...text.matchAll(new RegExp('\\b'+name+'\\b','gi'))];if(anchors.length>1)return fail();if(anchors.length!==1)continue;
+  const after=text.slice(anchors[0].index+anchors[0][0].length);
+  const hit=after.match(new RegExp('^\\s*[:.]?\\s*(\\d+(?:\\.\\d+)?)\\s*'+u+'(?![a-z0-9.])','i'));
+  if(hit&&!(k==='cal'&&/^\s+\d/.test(after.slice(hit[0].length))))fields[k]=Number(hit[1]);
+ }
+ const add=[...text.matchAll(/\b(?:incl\.?|includes)\s*(\d+(?:\.\d+)?)\s*g\s*added\s*sugars?\b/gi)];if(add.length===1)fields.added=Number(add[0][1]);
+ if(!ocrRequired.some(k=>Object.hasOwn(fields,k)))return fail();
+ if((fields.sat??0)>(fields.fat??Infinity)||(fields.trans??0)>(fields.fat??Infinity)||(fields.fiber??0)>(fields.carbs??Infinity)||(fields.added??0)>(fields.sugar??Infinity))return fail();
+ return {ok:true,fields,unit,unread:Object.keys(ocrNames).filter(k=>!Object.hasOwn(fields,k)).map(k=>ocrNames[k]),reason:'',compact:true,reviewOnly:true};
+}
+
 function ocrReadData(data){
  // Reject low-confidence lines containing amounts instead of guessing digits. Engine scores are heuristics, not a probability of accuracy.
  const raw=String(data?.text||''),norm=s=>String(s||'').replace(/\s+/g,' ').trim();
- if(/\bcalories\s*:?\s*\d+(?:\.\d+)?\s+\d+(?:\.\d+)?\b/i.test(raw)||(/\bundrained\b/i.test(raw)&&/\bdrained\b/i.test(raw)))return {ok:false,reason:'Ambiguous calorie amounts or multiple serving bases. Enter the appropriate column manually.',fields:{},unit:'',unread:[]};
+ if(/\bcalories[ \t]*:?[ \t]*\d+(?:\.\d+)?[ \t]+\d+(?:\.\d+)?\b/i.test(raw)||(/\bundrained\b/i.test(raw)&&/\bdrained\b/i.test(raw)))return {ok:false,reason:'Ambiguous calorie amounts or multiple serving bases. Enter the appropriate column manually.',fields:{},unit:'',unread:[]};
  const low=new Set();
  for(const b of data?.blocks||[])for(const p of b.paragraphs||[])for(const line of p.lines||[]){
    if((typeof line.confidence==='number'&&line.confidence<65)||(line.words||[]).some(w=>/\d/.test(w.text||'')&&typeof w.confidence==='number'&&w.confidence<65))low.add(norm(line.text));
@@ -1058,40 +1111,53 @@ function ocrReadData(data){
  let parsed=parseLabelText(raw);
  if(!parsed.ok&&/\bnutrition\s+facts\s+servings?\s*:/i.test(raw)){ const inline=parseInlineLabel(data);if(inline.ok||/ambiguous|multiple/i.test(inline.reason||''))parsed=inline; }
  const missingRequired=p=>!p.ok||ocrRequired.some(k=>!Object.hasOwn(p.fields,k));
- if(missingRequired(parsed)&&!/ambiguous|multiple (?:column|measurement|serving)|repeated|per-container amount/i.test(parsed.reason||'')){
+ if(missingRequired(parsed)&&!ocrHardAmbiguity(parsed.reason)){
   const compact=parseCompactLabel(data);
   if(compact.ok&&(!parsed.ok||(compact.unit===parsed.unit&&compact.fields.base===parsed.fields.base&&Object.keys(parsed.fields).every(k=>!Object.hasOwn(compact.fields,k)||compact.fields[k]===parsed.fields[k])&&ocrRequired.filter(k=>Object.hasOwn(compact.fields,k)).length>ocrRequired.filter(k=>Object.hasOwn(parsed.fields,k)).length)))parsed=compact;
  }
  // Whole original text must still pass structural/ambiguity checks; filtering never makes a two-column label acceptable.
  if(parsed.ok&&!parsed.compact&&!parsed.inline&&low.size){const cleaned=raw.split('\n').filter(l=>!low.has(norm(l))).join('\n');parsed=parseLabelText(cleaned);}
- return {...parsed,lowCount:low.size,lowOverall:typeof data?.confidence==='number'&&data.confidence<65};
+ if(missingRequired(parsed)&&!ocrHardAmbiguity(parsed.reason)){
+  const tab=parseTabularReview(data);
+  if(tab.ok&&(!parsed.ok||ocrRequired.filter(k=>Object.hasOwn(tab.fields,k)).length>ocrRequired.filter(k=>Object.hasOwn(parsed.fields,k)).length))parsed=tab;
+ }
+ if(parsed.ok){
+  const footer=readFooterAmounts(data);
+  for(const [k,v] of Object.entries(footer)){
+   if(!Object.hasOwn(parsed.fields,k)){parsed.fields[k]=v;parsed.reviewOnly=true;}
+  }
+  parsed.unread=Object.keys(ocrNames).filter(k=>!Object.hasOwn(parsed.fields,k)).map(k=>ocrNames[k]);
+ }
+ return {...parsed,printedDv:parsed.ok?readLabelDv(data):{},lowCount:low.size,lowOverall:typeof data?.confidence==='number'&&data.confidence<65};
 }
 // A second image pass may recover a missing *explicit* amount; only combine when
 // the same printed serving basis and at least two required amounts independently agree.
 // Any conflicting amount remains unknown. A multi-basis or ambiguous-calorie read blocks the whole suggestion.
 function ocrCombinePasses(readings){
  const results=readings.map(data=>({data,parsed:ocrReadData(data)}));
- const hard=results.find(x=>!x.parsed.ok&&/ambiguous|multiple (?:column|measurement|serving)|repeated|per-container amount column/i.test(x.parsed.reason||''));
+ const hard=results.find(x=>!x.parsed.ok&&ocrHardAmbiguity(x.parsed.reason));
  if(hard)return hard;
  const valid=results.filter(x=>x.parsed.ok&&!x.parsed.lowOverall).sort((a,b)=>ocrRequired.filter(k=>Object.hasOwn(b.parsed.fields,k)).length-ocrRequired.filter(k=>Object.hasOwn(a.parsed.fields,k)).length);
  if(!valid.length)return results.find(x=>x.parsed.ok)||results[0];
- const best=valid[0],fields={...best.parsed.fields},conflicts=new Set();let recovered=0;
+ const best=valid[0],fields={...best.parsed.fields},printedDv={...best.parsed.printedDv},dvConflicts=new Set(),conflicts=new Set();let recovered=0;
  for(const {parsed:p} of valid.slice(1)){
   if(p.unit!==best.parsed.unit||p.fields.base!==best.parsed.fields.base)return {data:best.data,parsed:{ok:false,reason:'Photo passes disagree about serving size or units. Enter the label manually.',fields:{},unit:'',unread:[]}};
   const shared=ocrRequired.filter(k=>Object.hasOwn(best.parsed.fields,k)&&Object.hasOwn(p.fields,k));
   const same=shared.filter(k=>best.parsed.fields[k]===p.fields[k]);
   for(const k of Object.keys(p.fields))if(k!=='base'&&Object.hasOwn(fields,k)&&fields[k]!==p.fields[k])conflicts.add(k);
   if(same.length<2||shared.length!==same.length)continue;
+  for(const [k,v] of Object.entries(p.printedDv||{})){if(Object.hasOwn(printedDv,k)&&printedDv[k]!==v)dvConflicts.add(k);else printedDv[k]=v;}
+
   for(const k of Object.keys(p.fields))if(k!=='base'&&!Object.hasOwn(fields,k)){fields[k]=p.fields[k];recovered++;}
  }
- for(const k of conflicts)delete fields[k];
+ for(const k of conflicts)delete fields[k];for(const k of dvConflicts)delete printedDv[k];
  if((fields.sat??0)>(fields.fat??Infinity)||(fields.trans??0)>(fields.fat??Infinity)||(fields.fiber??0)>(fields.carbs??Infinity)||(fields.added??0)>(fields.sugar??Infinity))return {data:best.data,parsed:{ok:false,reason:'Photo passes have inconsistent nutrient totals. Enter manually.',fields:{},unit:'',unread:[]}};
- return {data:best.data,parsed:{...best.parsed,fields,unread:Object.keys(ocrNames).filter(k=>!Object.hasOwn(fields,k)).map(k=>ocrNames[k]),recovered,conflictCount:conflicts.size}};
+ return {data:best.data,parsed:{...best.parsed,fields,printedDv,reviewOnly:valid.some(x=>x.parsed.reviewOnly),unread:Object.keys(ocrNames).filter(k=>!Object.hasOwn(fields,k)).map(k=>ocrNames[k]),recovered,conflictCount:conflicts.size}};
 }
 // Deterministic luminance + Lanczos enhancement. Preserve the original crop until this pass,
 // rather than resampling the already interpolated image a second time.
 function ocrEnhancePixels(rgba,w,h,threshold){
- const scale=Math.min(2,1800/Math.max(w,h)),ow=Math.max(1,Math.round(w*scale)),oh=Math.max(1,Math.round(h*scale));
+ const scale=Math.min(3,1800/Math.max(w,h)),ow=Math.max(1,Math.round(w*scale)),oh=Math.max(1,Math.round(h*scale));
  const gray=new Uint8Array(w*h),hist=new Uint32Array(256);
  for(let i=0,j=0;i<rgba.length;i+=4,j++){let v=(19595*rgba[i]+38470*rgba[i+1]+7471*rgba[i+2]+32768)>>16;gray[j]=v;hist[v]++;}
  const sinc=x=>Math.abs(x)<1e-10?1:Math.sin(Math.PI*x)/(Math.PI*x), clamp=v=>Math.max(0,Math.min(255,Math.round(v)));
@@ -1101,7 +1167,7 @@ function ocrEnhancePixels(rgba,w,h,threshold){
  let lo=255,hi=0;for(let y=0;y<oh;y++){const {first,weights}=ys[y];for(let x=0;x<ow;x++){let v=0;for(let k=0;k<weights.length;k++)v+=tmp[(first+k)*ow+x]*weights[k];v=clamp(v);dst[y*ow+x]=v;lo=Math.min(lo,v);hi=Math.max(hi,v);}}
  if(hi-lo<20)return null;
  const dark=hist.slice(0,100).reduce((a,b)=>a+b,0);const invert=dark>gray.length/2,out=new Uint8ClampedArray(ow*oh*4);
- for(let i=0,j=0;i<dst.length;i++,j+=4){let v=Math.floor((dst[i]-lo)*255/(hi-lo));if(invert)v=255-v;v=v>threshold?255:0;out[j]=out[j+1]=out[j+2]=v;out[j+3]=255;}
+ for(let i=0,j=0;i<dst.length;i++,j+=4){let v=Math.floor((dst[i]-lo)*255/(hi-lo));if(invert)v=255-v;if(threshold!==null)v=v>threshold?255:0;out[j]=out[j+1]=out[j+2]=v;out[j+3]=255;}
  return {data:out,width:ow,height:oh};
 }
 async function ocrContrastVariant(file,threshold){
@@ -1120,13 +1186,14 @@ function ocrPreviewMarkup(parsed){
   const diff=v!==null&&old!==null&&(!comparable||Math.abs(v-old)>1e-8);
   const missing=v===null;const matched=!missing&&!diff&&old!==null&&comparable;
   if(diff)changed++;if(missing)unread++;
-  const label=missing?'Unread • left unknown':diff?'Different from '+currentKind.toLowerCase():matched?'Matches '+currentKind.toLowerCase():'Read from photo';
+  const label=missing?'Unread • no new amount':diff?'Different from '+currentKind.toLowerCase():matched?'Matches '+currentKind.toLowerCase():'Read from photo';
   rows.push('<div class="ocr-row '+(missing?'ocr-unread':diff?'ocr-difference':matched?'ocr-matched':'')+'"><span>'+esc(ocrNames[k])+'</span><strong>'+esc(fmt(v,unit))+'</strong><small>'+esc(label)+(old!==null&&(diff||missing)?' · '+esc(currentKind)+': '+esc(fmt(old,k==='base'?$('basis').value:unit))+(k!=='base'&&!same?' (different serving basis)':''):'')+'</small></div>');
  }
+ for(const [k,v] of Object.entries(parsed.printedDv||{}))rows.push('<div class="ocr-row"><span>'+esc(ocrNames[k])+' (% DV on package)</span><strong>'+esc(qcFmt(v))+'%</strong><small>Printed percentage only; check the label.</small></div>');
  return {html:rows.join(''),changed,unread,hasPrior};
 }
 let ocrReading=0,ocrCandidate=null,ocrBitmap=null,ocrSelection=null,ocrDrag=null;
-const ocrSignature=()=>JSON.stringify([activeBarcode,$('barcode').value,$('name').value,$('basis').value,...profileFields.map(k=>$(k).value)]);
+const ocrSignature=()=>JSON.stringify([activeBarcode,$('barcode').value,$('name').value,$('basis').value,...profileFields.map(k=>$(k).value),readPrintedDv()]);
 function invalidateOcr(){clearOcrCrop();ocrReading++;ocrCandidate=null;ocrApply.disabled=true;ocrSave.disabled=true;ocrConfirm.checked=false;$('ocrConfirmPanel').hidden=true;ocrReview.hidden=true;ocrStatus.textContent='';ocrFile.value='';ocrGalleryFile.value='';}
 function loadLocalOcr(){
  if(window.Tesseract?.createWorker)return Promise.resolve(window.Tesseract);
@@ -1154,7 +1221,7 @@ function cropPoint(e){const rect=cropCanvas.getBoundingClientRect();return {x:Ma
 function cropMove(e){if(!ocrDrag)return;const p=cropPoint(e);ocrSelection={x:Math.min(p.x,ocrDrag.x),y:Math.min(p.y,ocrDrag.y),w:Math.abs(p.x-ocrDrag.x),h:Math.abs(p.y-ocrDrag.y)};paintOcrCrop();$('ocrCropRead').disabled=ocrSelection.w<15||ocrSelection.h<15;}
 if(cropCanvas){cropCanvas.onpointerdown=e=>{if(!ocrBitmap)return;ocrDrag=cropPoint(e);ocrSelection=null;cropCanvas.setPointerCapture?.(e.pointerId);};cropCanvas.onpointermove=cropMove;cropCanvas.onpointerup=e=>{cropMove(e);ocrDrag=null;cropCanvas.releasePointerCapture?.(e.pointerId)};cropCanvas.onpointercancel=()=>{ocrDrag=null};}
 $('ocrCropReset').onclick=()=>{ocrSelection=null;paintOcrCrop();$('ocrCropRead').disabled=true;};
-$('ocrCropRead').onclick=async()=>{if(!ocrBitmap||!ocrSelection)return;const job=ocrReading,signature=ocrSignature(),c=document.createElement('canvas'),r=ocrSelection,b=ocrBitmap,rx=b.width/cropCanvas.width,ry=b.height/cropCanvas.height,w=r.w*rx,h=r.h*ry;const scale=Math.min(1,1800/Math.max(w,h));c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));const ctx=c.getContext('2d');if(!ctx)return;ctx.imageSmoothingQuality='high';ctx.drawImage(b,r.x*rx,r.y*ry,w,h,0,0,c.width,c.height);const image=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(job!==ocrReading||signature!==ocrSignature()||!image)return;await ocrReadImage(image,true);};
+$('ocrCropRead').onclick=async()=>{if(!ocrBitmap||!ocrSelection)return;const job=ocrReading,signature=ocrSignature(),c=document.createElement('canvas'),r=ocrSelection,b=ocrBitmap,rx=b.width/cropCanvas.width,ry=b.height/cropCanvas.height,pad=4,left=r.x*rx,top=r.y*ry,right=(r.x+r.w)*rx,bottom=(r.y+r.h)*ry,x=left<pad?0:Math.round(left),y=top<pad?0:Math.round(top),w=(b.width-right<pad?b.width:Math.round(right))-x,h=(b.height-bottom<pad?b.height:Math.round(bottom))-y;const scale=Math.min(1,1800/Math.max(w,h));c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));const ctx=c.getContext('2d');if(!ctx)return;ctx.imageSmoothingQuality='high';ctx.drawImage(b,x,y,w,h,0,0,c.width,c.height);const image=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(job!==ocrReading||signature!==ocrSignature()||!image)return;await ocrReadImage(image,true);};
 async function ocrReadFile(input){
  const file=input.files?.[0];if(!file)return;clearOcrCrop();await ocrReadImage(file,false);}
 async function ocrReadImage(file,cropped){
@@ -1176,8 +1243,8 @@ async function ocrReadImage(file,cropped){
      let chosen=await read(file,cropped?'11':'6');
      if(!complete(chosen.parsed)){
       chosen=await read(file,cropped?'6':'11');
-      if(cropped&&!complete(chosen.parsed))for(const t of [155,160]){
-       if(expired||!live())break;const image=await ocrContrastVariant(file,t);if(image)chosen=await read(image,'11');
+      if(!complete(chosen.parsed))for(const t of (cropped?[null,140,170]:[null])){
+       if(expired||!live())break;const image=await ocrContrastVariant(file,t);if(image)chosen=await read(image,t===null?'6':'11');
       }
      }
      return chosen;
@@ -1186,13 +1253,13 @@ async function ocrReadImage(file,cropped){
    if(!live())return;
    $('ocrRaw').textContent=String(data.text||'');
    ocrReview.hidden=false;
-   if(!parsed.ok){$('ocrSummary').textContent=parsed.reason; $('ocrPreview').textContent='No fields changed.';const ambiguous=/ambiguous|multiple (?:column|measurement|serving)|repeated|per-container/i.test(parsed.reason||'');ocrStatus.textContent=ambiguous?'Choose the correct printed serving basis and enter its amounts manually. Nothing was changed.':cropped?'This crop could not be read reliably. Enter the printed values manually, or retry with a clearer complete panel. Nothing was changed.':'Photo reading needs another try. Crop the full label or enter the printed values manually.';if(!cropped&&!ambiguous)await prepareOcrCrop(file,live);else if(cropped&&!ambiguous)$('ocrCropPanel').scrollIntoView?.({behavior:'smooth',block:'start'});return;}
+   if(!parsed.ok){$('ocrSummary').textContent=parsed.reason; $('ocrPreview').textContent='No fields changed. You may enter printed % DV in Vitamins & minerals without changing existing amounts.';const ambiguous=ocrHardAmbiguity(parsed.reason);ocrStatus.textContent=ambiguous?(cropped?'Choose the correct printed serving basis and enter its amounts manually. Nothing changed.':'Possible multiple serving bases or clutter. Crop the ENTIRE label, including every amount column, or enter the correct printed serving manually. Nothing changed.'):cropped?'This crop could not be read reliably. Enter the printed values manually, or retry with a clearer complete panel. Nothing was changed.':'Photo reading needs another try. Crop the full label or enter the printed values manually.';if(!cropped)await prepareOcrCrop(file,live);else if(cropped&&!ambiguous)$('ocrCropPanel').scrollIntoView?.({behavior:'smooth',block:'start'});return;}
    const review=ocrPreviewMarkup(parsed),missingRequired=ocrRequired.filter(k=>!Object.hasOwn(parsed.fields,k));
    $('ocrPreview').innerHTML=review.html;
-   $('ocrSummary').textContent=review.changed+' different amount(s), '+review.unread+' unread. '+(parsed.lowCount?'Unclear OCR lines were excluded. ':'')+(parsed.conflictCount?'Conflicting reads were left unknown. ':'')+(parsed.lowOverall?'Photo quality looks uncertain; edit the proposed values or retry. ':'')+(missingRequired.length?'Required amounts missing: '+missingRequired.map(k=>ocrNames[k]).join(', ')+'. Edit them before confirmation. ':'Check all proposed numbers on the actual package. ')+(review.hasPrior?'Your saved record is unchanged until you confirm and remember the replacement.':'');
-   ocrStatus.textContent=(parsed.compact?'Compact label read. ':'Photo read. ')+'Review the highlighted differences below. Nothing has changed.';
+   $('ocrSummary').textContent=review.changed+' different amount(s), '+review.unread+' unread. '+(parsed.lowCount?'Unclear OCR lines were excluded. ':'')+(parsed.conflictCount?'Conflicting reads were left unknown. ':'')+(parsed.lowOverall?'Photo quality looks uncertain; edit the proposed values or retry. ':'')+(missingRequired.length?'Some required amounts were not reliably read: '+missingRequired.map(k=>ocrNames[k]).join(', ')+'. Existing same-serving values can be kept and checked against the package. ':'Check all proposed numbers on the actual package. ')+(review.hasPrior?'Your saved record is unchanged until you confirm and remember the replacement.':'');
+   ocrStatus.textContent=(parsed.compact?'Compact label read. ':'Photo read. ')+'Review the results below. Nothing has changed.';
    ocrCandidate={parsed,signature};ocrApply.disabled=false;if(!cropped&&missingRequired.length)await prepareOcrCrop(file,live);if(!live())return;
-   $('ocrConfirmPanel').hidden=!!(missingRequired.length||parsed.lowOverall);
+   $('ocrConfirmPanel').hidden=!!(missingRequired.length||parsed.lowOverall||parsed.reviewOnly||review.changed>0||Object.values(readPrintedDv()).length>0);
    ocrSave.textContent=activeBarcode&&activeBarcode===$('barcode').value.trim()?'Confirm & remember label':'Confirm label amounts';
    ocrReview.scrollIntoView?.({behavior:'smooth',block:'start'});
  }catch(e){if(live())ocrStatus.textContent='Could not read this photo. Check that the app files are installed, then retry or enter the label manually.'}
@@ -1207,7 +1274,12 @@ function applyOcrCandidate(confirmAndSave){
  const {parsed}=ocrCandidate;
  if(confirmAndSave&&(!ocrConfirm.checked||$('ocrConfirmPanel').hidden||parsed.lowOverall||ocrRequired.some(k=>!Object.hasOwn(parsed.fields,k))))return;
  // Never carry old nutrients across a changed serving basis, or silently retain unread amounts.
- for(const k of profileFields)$(k).value=Object.hasOwn(parsed.fields,k)?String(parsed.fields[k]):'';
+ const sameBasis=$('basis').value===parsed.unit&&Number($('base').value)===parsed.fields.base;
+ const oldDv=sameBasis?readPrintedDv():{};
+ // Photo suggestions only fill blank fields on an existing same-serving product. Keep existing
+ // amounts for explicit user review instead of replacing them with partial/misread OCR values.
+ for(const k of profileFields){const has=Object.hasOwn(parsed.fields,k);if(sameBasis&&$(k).value.trim()!=='')continue;$(k).value=has?String(parsed.fields[k]):'';}
+ setPrintedDv({...parsed.printedDv,...oldDv});
  $('basis').value=parsed.unit;
  if(!activeBarcode||activeBarcode!==$('barcode').value.trim())activeBarcode='';
  priorVerifiedDate=null;
@@ -1222,23 +1294,33 @@ function applyOcrCandidate(confirmAndSave){
   const remembered=rememberProfile();
   qcState.message=remembered?'Package label confirmed and remembered on this device.':'Package label confirmed. '+(activeBarcode?'Could not save the barcode record; check device storage.':'Scan or enter a barcode before reading the label if you want to remember it for future scans.');
   ocrStatus.textContent=qcState.message;qcRender(true,true);
- }else{ocrStatus.textContent='Photo suggestions filled. Edit missing or incorrect values, then confirm the package label before calculating or remembering.';$('confirmPanel').scrollIntoView?.({behavior:'smooth',block:'center'});}
+ }else{ocrStatus.textContent='Photo suggestions filled blank fields. Existing same-serving amounts were kept. For a vitamin or mineral printed only as % DV, clear any unverified mg/mcg amount; check all values before confirming.';$('confirmPanel').scrollIntoView?.({behavior:'smooth',block:'center'});}
 }
 
 const validProfile=p=>p&&typeof p.name==='string'&&['g','ml'].includes(p.basis)&&p.fields&&Number.isFinite(p.fields.base)&&p.fields.base>0&&['cal','protein','carbs','fat','sodium'].every(k=>Number.isFinite(p.fields[k])&&p.fields[k]>=0)&&optionalFields.every(k=>p.fields[k]==null||(Number.isFinite(p.fields[k])&&p.fields[k]>=0))&&typeof p.checkedOn==='string';
 function rememberProfile(){
  if(!activeBarcode||$('barcode').value.trim()!==activeBarcode||!$('labelConfirmed').checked)return false;
  const fields=Object.fromEntries(profileFields.map(k=>[k,$(k).value.trim()===''?null:n(k)]));
- const record={name:$('name').value||'Food',basis:$('basis').value,fields,checkedOn:priorVerifiedDate||new Date().toISOString().slice(0,10)};
+ if(printedDvKeys.some(k=>$('dv_'+k).value.trim()!==''&&dvNumber($('dv_'+k).value)===null))return false;
+ const record={name:$('name').value||'Food',basis:$('basis').value,fields,printedDv:readPrintedDv(),checkedOn:priorVerifiedDate||new Date().toISOString().slice(0,10)};
  const meta=qcState.code===activeBarcode?qcState.meta:qcSavedMeta(verifiedProducts[activeBarcode]?.quickMeta,activeBarcode);if(meta)record.quickMeta=meta;
  if(!validProfile(record))return false;
+ const a=fields;if((a.sat??0)>a.fat||(a.trans??0)>a.fat||(a.fiber??0)>a.carbs||(a.added??0)>(a.sugar??Infinity))return false;
  const next={...verifiedProducts,[activeBarcode]:record};
  if(!save('verified-products',next))return false;
  verifiedProducts=next;priorVerifiedDate=record.checkedOn;return true;
 }
+$('saveCheckedLabel').onclick=()=>{
+ const status=$('checkedLabelStatus');
+ if(!$('labelConfirmed').checked){status.textContent='Check the package and tick the confirmation first.';return}
+ if(!activeBarcode||activeBarcode!==$('barcode').value.trim()){status.textContent='Scan or find a barcode before saving this label.';return}
+ if(printedDvKeys.some(k=>$('dv_'+k).value.trim()!==''&&dvNumber($('dv_'+k).value)===null)){status.textContent='Enter valid printed percentages, or leave them blank.';return}
+ if(!rememberProfile()){status.textContent='Enter all required amounts and a valid serving size before saving.';return}
+ status.textContent='Checked label saved on this device.';qcState.message=status.textContent;qcRender(true);
+};
 function useProfile(p,code){
  activeBarcode=code;priorVerifiedDate=p.checkedOn;
- $('name').value=p.name;$('basis').value=p.basis;
+ $('name').value=p.name;$('basis').value=p.basis;setPrintedDv(p.printedDv);
  for(const k of profileFields)$(k).value=p.fields[k]==null?'':String(p.fields[k]);
  $('amount').value=String(p.fields.base);
  syncPortion();const card=$('productcard'),title=document.createElement('h3');title.textContent=p.name;card.append(title);
@@ -1246,11 +1328,11 @@ function useProfile(p,code){
  $('labelConfirmed').checked=true;$('manual').open=true;
  $('lookupstatus').textContent='Using your saved label for barcode '+code+'. No database lookup needed. Recheck if packaging changes.';
 }
-function resetConfirmation(){needsLabelConfirmation=false;activeBarcode='';priorVerifiedDate=null;$('confirmPanel').hidden=true;$('labelConfirmed').checked=false;$('suggestionNote').textContent=''}
+function resetConfirmation(){setPrintedDv();needsLabelConfirmation=false;activeBarcode='';priorVerifiedDate=null;$('confirmPanel').hidden=true;$('labelConfirmed').checked=false;$('suggestionNote').textContent=''}
 function requireConfirmation(note){needsLabelConfirmation=true;$('confirmPanel').hidden=false;$('labelConfirmed').checked=false;$('suggestionNote').textContent=note}
 let portionMultiplier=1;function syncPortion(){const base=n('base'),amount=n('amount');$('portiontext').textContent=base>0&&$('amount').value!==''?String(Math.round(amount/base*100)/100)+' serving(s) · '+amount+' '+$('basis').value:'Enter the serving size on your label.';}function pickPortion(mult){portionMultiplier=mult;$('amount').value=n('base')>0?n('base')*mult:'';syncPortion();$('result').replaceChildren()}$('halfportion').onclick=()=>pickPortion(.5);$('oneportion').onclick=()=>pickPortion(1);$('twoportion').onclick=()=>pickPortion(2);syncPortion();
-for(const id of ['name','basis',...profileFields]){
- $(id).oninput=()=>{if(id==='base'&&portionMultiplier!==null)pickPortion(portionMultiplier);else syncPortion();if(needsLabelConfirmation){$('labelConfirmed').checked=false;priorVerifiedDate=null;}$('result').replaceChildren();qcEdited('manual')};
+for(const id of ['name','basis',...profileFields,...printedDvKeys.map(k=>'dv_'+k)]){
+ $(id).oninput=()=>{if(id==='base'||id==='basis')setPrintedDv();if(id==='base'&&portionMultiplier!==null)pickPortion(portionMultiplier);else syncPortion();if(needsLabelConfirmation){$('labelConfirmed').checked=false;priorVerifiedDate=null;}$('result').replaceChildren();qcEdited('manual')};
 }
 $('amount').oninput=()=>{portionMultiplier=null;syncPortion();$('result').replaceChildren()};
 $('labelConfirmed').onchange=()=>{priorVerifiedDate=null;if(!$('labelConfirmed').checked)$('result').replaceChildren();qcRender()};$('barcode').oninput=()=>{lookupEpoch++;$('lookup').disabled=false;invalidateOcr();activeBarcode='';priorVerifiedDate=null;$('labelConfirmed').checked=false;$('result').replaceChildren();qcStateReset({suspended:true});qcPanelEl.hidden=true;};
@@ -1326,7 +1408,7 @@ let r=n('amount')/n('base');const values=Object.fromEntries(profileFields.filter
 if(Object.values(values).some(v=>v!==null&&!Number.isFinite(v)))return $('result').textContent='Enter a smaller valid portion.';
 const dvRef={fat:78,sat:20,chol:300,sodium:2300,carbs:275,fiber:28,added:50,calcium:1300,iron:18,potassium:4700,vitd:20};
 const fmt=(k,u)=>values[k]===null?'Not available':Number(values[k].toFixed(u==='g'||u==='mcg'||k==='iron'?2:1))+' '+u;
-const row=(k,label,u,sub=false)=>`<div class="nutri-row ${sub?'sub':''}"><span>${label}</span><span><b>${fmt(k,u)}</b>${values[k]!==null&&dvRef[k]?' · '+Math.round(values[k]/dvRef[k]*100)+'% DV':''}</span></div>`;
+const printedPortionDv=readPrintedDv();const row=(k,label,u,sub=false)=>`<div class="nutri-row ${sub?'sub':''}"><span>${label}</span><span><b>${fmt(k,u)}</b>${Object.hasOwn(printedPortionDv,k)?' · '+qcFmt(printedPortionDv[k])+'% DV on label (per label serving)':values[k]!==null&&dvRef[k]?' · '+Math.round(values[k]/dvRef[k]*100)+'% DV':''}</span></div>`;
 let f={name:$('name').value.trim()||'Food',cal:values.cal};
 const verified=needsLabelConfirmation&&$('labelConfirmed').checked;
 $('result').innerHTML=`<div class="result"><span class="badge">${verified?'Label checked':'Manual entry'}</span><h3>Nutrition for your portion</h3><strong class="big">${f.cal.toFixed(0)} kcal</strong><p class="muted">Portion: ${n('amount')} ${$('basis').value}</p>${row('fat','Total fat','g')}${row('sat','↳ Saturated fat','g',true)}${row('trans','↳ Trans fat','g',true)}${row('chol','Cholesterol','mg')}${row('sodium','Sodium','mg')}${row('carbs','Total carbohydrate','g')}${row('fiber','↳ Dietary fiber','g',true)}${row('sugar','↳ Total sugars','g',true)}${row('added','↳ Includes added sugars','g',true)}${row('protein','Protein','g')}<h4>Vitamins &amp; minerals</h4>${row('vitd','Vitamin D','mcg')}${row('calcium','Calcium','mg')}${row('iron','Iron','mg')}${row('potassium','Potassium','mg')}<p class="muted">Daily Values are general FDA reference values, not personal targets. <a href="https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels" target="_blank" rel="noopener">FDA Daily Values</a>. 5% DV or less is low; 20% or more is high. Unknown values are not counted as zero. No DV for total sugars or trans fat; protein listed in grams.</p><button id="savefood" class="wide">${activeBarcode&&verified?'Save food + remember verified label':'Save food'}</button><button id="logmeal" class="wide soft">Log this portion as eaten today</button><button id="addcompare" class="wide">Add to comparison (${comparisons.length}/4)</button><p id="addcmpstatus" class="muted" role="status"></p><button id="addkitchen" class="wide soft" type="button">Add to kitchen inventory</button><p class="muted">Saving a food is not the same as logging it as eaten.</p></div>`;

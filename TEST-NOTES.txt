@@ -1,0 +1,20 @@
+LifeWise AI v2.3.13 — separate test candidate, not deployed
+Includes the v2.3.12 nutrition-source and serving-size improvements.
+
+New: one exact-barcode package sample from 27 December 2026 (Sprite 3 L,
+049000011395), used when lookup is unavailable or has no safe serving basis.
+The photo visibly lists 360 mL, 140 kcal, 70 mg sodium, 39 g carbs,
+38 g total and added sugars, 0 g protein and 0 g total fat.
+Other nutrients are unknown, not assumed zero. The current package must be
+checked before confirming. It never supersedes a previously checked label
+or an automatically usable database serving basis. The sample is dated.
+
+Passing browser tests: existing v2.3.12 fixture tests, Sprite exact UPC
+and fields, both incomplete and complete source handling, offline fallback,
+unrelated missing barcode, saved corrections after reload, micronutrient
+review workflow, v2.3.12 to v2.3.13 cache and storage migration.
+
+Limit: actual Samsung screenshot OCR cannot reliably read the tiny label;
+only a tight crop recovered two fields. This candidate uses transcribed
+package evidence, not automated OCR recognition. No physical phone test.
+No live site changes. The existing installed app is unaffected.
